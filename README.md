@@ -482,7 +482,7 @@
   const MEMBERS = ['慧慧', '呀麟', '揚仔', 'Izzy', '肥傑', '鄧永傑'];
 
   // 如想所有裝置打開都顯示同一張固定封面，可將圖片 URL 或 Base64 貼入下方
-  const FIXED_COVER_URL = '';
+  const FIXED_COVER_URL = 'https://raw.githubusercontent.com/wwapp828/Tennis-main-page/refs/heads/main/B060B58E-6D0C-4FAB-9ECA-49531696EC32.jpeg';
 
   const TIME_SLOTS = [];
   for (let h = 7; h <= 21; h++) {
