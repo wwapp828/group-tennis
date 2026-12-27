@@ -448,7 +448,7 @@
   const MEMBERS = ['慧慧', '呀麟', '揚仔', 'Izzy', '肥傑', '鄧永傑'];
 
   // 如想完全寫死封面圖，可在此填入圖片 URL 或 Base64 DataURL
-  const FIXED_COVER_URL = '';
+  const FIXED_COVER_URL = 'https://raw.githubusercontent.com/wwapp828/Tennis-main-page/refs/heads/main/B060B58E-6D0C-4FAB-9ECA-49531696EC32.jpeg';
 
   const TIME_SLOTS = [];
   for (let h = 7; h <= 21; h++) {
