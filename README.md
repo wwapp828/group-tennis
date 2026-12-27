@@ -1,545 +1,1176 @@
-DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-HK">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>三五成群學網球</title>
-  <style>
-    :root {
-      --bg: #f4f7f5;
-      --surface: #ffffff;
-      --ink: #16261d;
-      --muted: #5a6d62;
-      --primary: #1f6f4a;
-      --primary-ink: #ffffff;
-      --accent: #dcebe3;
-      --border: #d7e2db;
-      --danger: #b42318;
-      --radius: 14px;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Noto Sans TC", sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.5;
-    }
-    .hidden { display: none !important; }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>三五成群學網球</title>
+<style>
+  :root {
+    --bg: #f4f7f2;
+    --surface: #ffffff;
+    --surface-2: #edf3e8;
+    --ink: #1e2d24;
+    --muted: #5a6f62;
+    --primary: #2e7d32;
+    --primary-dark: #1f5a22;
+    --accent: #c7e628;
+    --border: #d5e0d0;
+    --danger: #c62828;
+    --shadow: 0 6px 20px rgba(30, 45, 36, 0.08);
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Noto Sans TC", sans-serif;
+    background: var(--bg); color: var(--ink);
+    line-height: 1.5;
+  }
+  .hidden { display: none !important; }
 
-    /* 17b 密碼鎖定 */
-    #lock-screen {
-      position: fixed;
-      inset: 0;
-      z-index: 999;
-      background: #e9f0ec;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .lock-card {
-      width: 100%;
-      max-width: 380px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 28px 24px;
-      box-shadow: 0 12px 32px rgba(22, 38, 29, 0.08);
-      text-align: center;
-    }
-    .lock-card h1 { margin: 8px 0 6px; font-size: 1.35rem; }
-    .lock-card p { margin: 0 0 16px; color: var(--muted); font-size: 0.92rem; }
-    .lock-card input {
-      width: 100%;
-      padding: 11px 14px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 1rem;
-      margin-bottom: 10px;
-    }
-    .lock-error { color: var(--danger); font-size: 0.88rem; min-height: 1.2em; margin-bottom: 8px; }
+  #lock-screen {
+    position: fixed; inset: 0; z-index: 9999;
+    background: linear-gradient(135deg, #1b4323, #2e7d32);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .lock-card {
+    background: var(--surface);
+    width: 100%; max-width: 380px;
+    border-radius: 20px; padding: 28px 24px;
+    text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+  }
+  .lock-card h1 { margin: 12px 0 4px; font-size: 1.35rem; }
+  .lock-card p { margin: 0 0 18px; color: var(--muted); font-size: 0.92rem; }
+  .lock-input {
+    width: 100%; padding: 12px 14px; font-size: 1rem;
+    border: 1.5px solid var(--border); border-radius: 12px;
+    text-align: center; letter-spacing: 2px;
+  }
+  .lock-input:focus { outline: none; border-color: var(--primary); }
+  .lock-error { color: var(--danger); font-size: 0.88rem; min-height: 20px; margin: 8px 0 0; }
 
-    /* 主版面 */
-    .wrap { max-width: 960px; margin: 0 auto; padding: 16px; }
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px 16px;
-      margin-bottom: 14px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.08rem; }
-    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 9px 14px; border-radius: 10px; border: 1px solid transparent;
+    font-size: 0.92rem; font-weight: 600; cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s, transform 0.08s;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-outline { background: var(--surface); color: var(--ink); border-color: var(--border); }
+  .btn-outline:hover { background: var(--surface-2); }
+  .btn-danger { background: #ffebee; color: var(--danger); border-color: #ffcdd2; }
+  .btn-sm { padding: 6px 10px; font-size: 0.82rem; border-radius: 8px; }
+  .btn-pill {
+    border-radius: 999px; padding: 5px 14px; font-size: 0.82rem;
+    background: var(--surface-2); color: var(--primary-dark);
+    border: 1px solid var(--border); cursor: pointer; font-weight: 600;
+  }
+  .btn-pill:hover { background: #dcebd4; }
 
-    /* 純淨置頂封面（無文字疊加） */
-    .cover-box {
-      width: 100%;
-      height: 220px;
-      border-radius: var(--radius);
-      overflow: hidden;
-      border: 1px solid var(--border);
-      background: #cfe0d6;
-      margin-bottom: 10px;
-    }
-    .cover-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .cover-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 16px;
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
+  header.topbar {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(255,255,255,0.95); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 980px; margin: 0 auto; padding: 10px 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.05rem; }
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .member-select {
+    padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface-2); font-weight: 600; color: var(--ink);
+  }
 
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      margin-bottom: 14px;
-    }
-    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
-    .btn {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ink);
-      padding: 9px 14px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 0.92rem;
-      font-weight: 600;
-    }
-    .btn.primary { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
-    .btn.pill { border-radius: 999px; padding: 6px 14px; background: var(--accent); border-color: transparent; color: var(--primary); }
+  .container { max-width: 980px; margin: 0 auto; padding: 16px; }
 
-    /* 表單 Grid（修正日期與時間重疊） */
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-    }
-    @media (max-width: 640px) {
-      .form-grid { grid-template-columns: 1fr; }
-    }
-    .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-    .field.full { grid-column: 1 / -1; }
-    .field input, .field select {
-      width: 100%;
-      min-width: 0;
-      min-height: 42px;
-      padding: 9px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.95rem;
-      background: #fff;
-    }
-    .quick-row { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+  .cover-wrap {
+    background: var(--surface); border-radius: var(--radius);
+    overflow: hidden; border: 1px solid var(--border); box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .cover-stage {
+    width: 100%; aspect-ratio: 16 / 7; max-height: 300px;
+    background: #dbe8d4; overflow: hidden; display: flex; align-items: center; justify-content: center;
+  }
+  .cover-stage img, .cover-stage svg {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .cover-bar {
+    padding: 8px 14px; background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    font-size: 0.82rem; color: var(--muted);
+  }
 
-    .list-item {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    ol.aims { margin: 0; padding-left: 20px; }
-    ol.aims li { margin-bottom: 6px; }
-  </style>
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tab-btn {
+    padding: 9px 16px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--muted); font-weight: 700; cursor: pointer;
+  }
+  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+  .card h2 { margin: 0 0 10px; font-size: 1.05rem; }
+  .motto-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px;
+  }
+  .motto-item {
+    background: var(--surface-2); padding: 8px 12px; border-radius: 10px;
+    font-size: 0.88rem; font-weight: 600; color: var(--primary-dark);
+  }
+
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    flex-wrap: wrap; margin-bottom: 12px;
+  }
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filter-chip {
+    padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface); font-size: 0.84rem; font-weight: 600; cursor: pointer;
+  }
+  .filter-chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .item-card {
+    border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+    margin-bottom: 10px; background: #fcfefd;
+  }
+  .item-head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .badge {
+    display: inline-block; padding: 2px 9px; border-radius: 999px;
+    font-size: 0.78rem; font-weight: 700;
+  }
+  .badge-lesson { background: #e8f5e9; color: #1b5e20; }
+  .badge-practice { background: #fff8e1; color: #8d6e00; }
+  .badge-book { background: #e3f2fd; color: #1565c0; }
+  .badge-full { background: #ffebee; color: #c62828; }
+  .item-meta { font-size: 0.9rem; color: var(--muted); margin: 6px 0 8px; }
+  .fee-box {
+    display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+    background: var(--surface-2); padding: 8px 12px; border-radius: 10px;
+    font-size: 0.86rem; margin: 8px 0;
+  }
+  .fee-highlight { font-weight: 800; color: var(--primary-dark); }
+  .item-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .attendees { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+  .attendee-tag {
+    padding: 3px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+    background: #eef4eb; color: var(--ink);
+  }
+  .attendee-tag.me { background: var(--accent); color: #1b2e13; }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 500;
+    background: rgba(15, 25, 18, 0.52);
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal {
+    background: var(--surface); width: 100%; max-width: 540px;
+    border-radius: 16px; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    max-height: 90vh; overflow-y: auto;
+  }
+  .modal h3 { margin: 0 0 14px; font-size: 1.1rem; }
+  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; min-width: 0; }
+  .field label { font-size: 0.86rem; font-weight: 700; color: var(--ink); }
+  .input, .select, .textarea {
+    width: 100%; min-width: 0; min-height: 42px; padding: 9px 12px;
+    border: 1px solid var(--border); border-radius: 10px;
+    font-size: 0.95rem; font-family: inherit; background: #fff; color: var(--ink);
+  }
+  .textarea { min-height: 76px; resize: vertical; }
+  .row-2, .row-3 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 640px) {
+    .row-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .row-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  }
+  .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .quick-loc { margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: #1e2d24; color: #fff; padding: 9px 16px; border-radius: 999px;
+    font-size: 0.86rem; font-weight: 600; z-index: 2000;
+  }
+</style>
 </head>
 <body>
-  <section id="lock-screen" aria-label="密碼鎖定">
-    <form class="lock-card" id="lock-form">
-      <svg width="52" height="52" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-        <circle cx="24" cy="26" r="12" stroke="#1f6f4a" stroke-width="3.5"/>
-        <circle cx="40" cy="26" r="12" stroke="#1f6f4a" stroke-width="3.5"/>
-        <path d="M24 38v16M40 38v16" stroke="#1f6f4a" stroke-width="3.5" stroke-linecap="round"/>
-        <circle cx="52" cy="48" r="6" fill="#d9f99d" stroke="#1f6f4a" stroke-width="2.5"/>
-      </svg>
-      <h1>三五成群學網球</h1>
-      <p>私人群組專頁，請輸入密碼解鎖</p>
-      <input id="passcode-input" type="password" autocomplete="current-password" placeholder="輸入密碼" required />
-      <div class="lock-error" id="lock-error"></div>
-      <button class="btn primary" type="submit" style="width:100%;">解鎖進入</button>
+
+<div id="lock-screen">
+  <div class="lock-card">
+    <svg width="56" height="56" viewBox="0 0 64 64" fill="none" aria-label="三五成群學網球 Logo">
+      <circle cx="32" cy="32" r="30" fill="#EDF3E8" stroke="#2E7D32" stroke-width="2.5"/>
+      <ellipse cx="25" cy="24" rx="8" ry="11" transform="rotate(-30 25 24)" stroke="#1F5A22" stroke-width="2.5" fill="#fff"/>
+      <line x1="30" y1="32" x2="40" y2="49" stroke="#1F5A22" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="39" cy="24" rx="8" ry="11" transform="rotate(30 39 24)" stroke="#2E7D32" stroke-width="2.5" fill="#fff"/>
+      <line x1="34" y1="32" x2="24" y2="49" stroke="#2E7D32" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="32" cy="37" r="7" fill="#C7E628" stroke="#1F5A22" stroke-width="2"/>
+      <path d="M26.5 34.5C29.5 35.5 31 39 30.5 43.2" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M37.5 34.5C34.5 35.5 33 39 33.5 43.2" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>
+    </svg>
+    <h1>三五成群學網球</h1>
+    <p>私人空間 · 請輸入群組密碼進入</p>
+    <form id="lock-form">
+      <input id="lock-password" class="lock-input" type="password" placeholder="輸入密碼" autocomplete="off" />
+      <div id="lock-error" class="lock-error"></div>
+      <button type="submit" class="btn btn-primary" style="width:100%; margin-top:8px;">解鎖進入</button>
     </form>
-  </section>
+  </div>
+</div>
 
-  <main id="app-shell" class="hidden">
-    <div class="wrap">
-      <header class="topbar">
-        <div class="brand">
-          <svg width="28" height="28" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-            <circle cx="24" cy="26" r="12" stroke="#1f6f4a" stroke-width="4"/>
-            <circle cx="40" cy="26" r="12" stroke="#1f6f4a" stroke-width="4"/>
-            <path d="M24 38v16M40 38v16" stroke="#1f6f4a" stroke-width="4" stroke-linecap="round"/>
-            <circle cx="52" cy="48" r="6" fill="#d9f99d" stroke="#1f6f4a" stroke-width="3"/>
-          </svg>
-          <span>三五成群學網球</span>
-        </div>
-        <div class="controls">
-          <label for="member-select">成員：</label>
-          <select id="member-select">
-            <option value="慧慧">慧慧（管理員）</option>
-            <option value="呀麟">呀麟</option>
-            <option value="揚仔">揚仔</option>
-            <option value="Izzy">Izzy</option>
-            <option value="肥傑">肥傑</option>
-            <option value="鄧永傑">鄧永傑</option>
-          </select>
-          <button class="btn" id="lock-btn" type="button">上鎖</button>
-        </div>
-      </header>
-
-      <div class="cover-box">
-        <img id="cover-img" alt="封面圖片" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='400'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231f6f4a'/%3E%3Cstop offset='100%25' stop-color='%2359a982'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='400' fill='url(%23g)'/%3E%3C/svg%3E" />
+<div id="app-shell" class="hidden">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <svg width="32" height="32" viewBox="0 0 64 64" fill="none">
+          <circle cx="32" cy="32" r="30" fill="#EDF3E8" stroke="#2E7D32" stroke-width="3"/>
+          <ellipse cx="25" cy="24" rx="8" ry="11" transform="rotate(-30 25 24)" stroke="#1F5A22" stroke-width="2.8" fill="#fff"/>
+          <line x1="30" y1="32" x2="40" y2="49" stroke="#1F5A22" stroke-width="3.2" stroke-linecap="round"/>
+          <ellipse cx="39" cy="24" rx="8" ry="11" transform="rotate(30 39 24)" stroke="#2E7D32" stroke-width="2.8" fill="#fff"/>
+          <line x1="34" y1="32" x2="24" y2="49" stroke="#2E7D32" stroke-width="3.2" stroke-linecap="round"/>
+          <circle cx="32" cy="37" r="7" fill="#C7E628" stroke="#1F5A22" stroke-width="2"/>
+        </svg>
+        <span>三五成群學網球</span>
       </div>
-      <div class="cover-bar">
-        <span id="cover-status">封面已鎖定：只有慧慧可更換</span>
-        <div id="cover-admin-controls" class="hidden">
-          <input type="file" id="cover-file" accept="image/*" class="hidden" />
-          <button class="btn" id="cover-upload-btn" type="button">更換封面</button>
-          <button class="btn" id="cover-reset-btn" type="button">重設封面</button>
-        </div>
+      <div class="top-actions">
+        <label style="font-size:0.84rem; color:var(--muted);">身分：</label>
+        <select id="member-select" class="member-select"></select>
+        <button id="btn-lock" class="btn btn-outline btn-sm">上鎖</button>
       </div>
-
-      <div class="tabs">
-        <button class="btn primary" data-tab="sessions" type="button">課堂／練習</button>
-        <button class="btn" data-tab="courts" type="button">Book 場管理</button>
-        <button class="btn" data-tab="aims" type="button">本會宗旨</button>
-      </div>
-
-      <section id="tab-sessions" class="card">
-        <h2>新增課堂／練習</h2>
-        <form id="session-form" class="form-grid">
-          <div class="field">
-            <label for="session-type">類別</label>
-            <select id="session-type">
-              <option value="網球堂">網球堂</option>
-              <option value="自己練習">自己練習</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="session-location">地點</label>
-            <input id="session-location" type="text" placeholder="輸入球場地點" required />
-            <div class="quick-row">
-              <button class="btn pill" id="preset-location-btn" type="button">牽晴間</button>
-            </div>
-          </div>
-          <div class="field">
-            <label for="session-date">日期</label>
-            <input id="session-date" type="date" required />
-          </div>
-          <div class="field">
-            <label for="session-slot">時間（一小時一節）</label>
-            <select id="session-slot"></select>
-          </div>
-          <div class="field full">
-            <button class="btn primary" type="submit">新增紀錄</button>
-          </div>
-        </form>
-
-        <hr style="margin:18px 0;border:0;border-top:1px solid var(--border);" />
-        <div class="controls" style="margin-bottom:10px;">
-          <button class="btn primary" data-filter="all" type="button">全部</button>
-          <button class="btn" data-filter="網球堂" type="button">網球堂</button>
-          <button class="btn" data-filter="自己練習" type="button">自己練習</button>
-        </div>
-        <div id="session-list"></div>
-      </section>
-
-      <section id="tab-courts" class="card hidden">
-        <h2>Book 場管理</h2>
-        <form id="court-form" class="form-grid">
-          <div class="field">
-            <label for="court-location">地點</label>
-            <input id="court-location" type="text" placeholder="輸入場地名稱" required />
-            <div class="quick-row">
-              <button class="btn pill" id="court-preset-btn" type="button">牽晴間</button>
-            </div>
-          </div>
-          <div class="field">
-            <label for="court-fee">場費（HK$）</label>
-            <input id="court-fee" type="number" min="0" step="1" value="0" />
-          </div>
-          <div class="field">
-            <label for="court-date">日期</label>
-            <input id="court-date" type="date" required />
-          </div>
-          <div class="field">
-            <label for="court-slot">時間（一小時一節）</label>
-            <select id="court-slot"></select>
-          </div>
-          <div class="field full">
-            <button class="btn primary" type="submit">登記 Book 場</button>
-          </div>
-        </form>
-        <div id="court-list" style="margin-top:14px;"></div>
-      </section>
-
-      <section id="tab-aims" class="card hidden">
-        <h2>本會宗旨</h2>
-        <ol class="aims">
-          <li>以球會友，建立三五成群嘅固定網球練習圈。</li>
-          <li>穩步提升基本功、步法與實戰配合。</li>
-          <li>互相提醒時間、場地與出席安排，減少甩底。</li>
-          <li>公平分攤場地與相關費用，帳目清晰。</li>
-          <li>重視安全熱身、防傷與運動禮儀。</li>
-          <li>保持輕鬆愉快氛圍，長玩長有。</li>
-        </ol>
-      </section>
     </div>
+  </header>
+
+  <main class="container">
+    <section class="cover-wrap">
+      <div id="cover-stage" class="cover-stage"></div>
+      <div class="cover-bar">
+        <span id="cover-status">封面管理權限：慧慧（管理員）</span>
+        <div id="cover-controls" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <input id="cover-file" type="file" accept="image/*" class="hidden" />
+          <button id="btn-change-cover" class="btn btn-outline btn-sm">更換固定封面相片</button>
+          <button id="btn-reset-cover" class="btn btn-outline btn-sm">重設封面</button>
+        </div>
+      </div>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="sessions">課堂總覽</button>
+      <button class="tab-btn" data-tab="calendar">行事曆預覽</button>
+      <button class="tab-btn" data-tab="bookings">Book 場管理</button>
+    </nav>
+
+    <section id="tab-sessions">
+      <div class="card">
+        <h2>本會宗旨</h2>
+        <div class="motto-grid">
+          <div class="motto-item">1. 認真學網球</div>
+          <div class="motto-item">2. 虛心學網球</div>
+          <div class="motto-item">3. 不準批評球技</div>
+          <div class="motto-item">4. 不準遲到</div>
+          <div class="motto-item">5. 不準自吹自擂</div>
+          <div class="motto-item">6. 不準賭博</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="toolbar">
+          <div class="filters">
+            <button class="filter-chip active" data-filter="all">全部</button>
+            <button class="filter-chip" data-filter="lesson">網球堂</button>
+            <button class="filter-chip" data-filter="practice">自己練習</button>
+          </div>
+          <button id="btn-add-session" class="btn btn-primary btn-sm">＋ 新增課堂／練習</button>
+        </div>
+        <div id="sessions-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-calendar" class="hidden">
+      <div class="card">
+        <div class="toolbar">
+          <h2 style="margin:0;">行事曆預覽（課堂＋Book 場）</h2>
+          <button id="btn-export-all-ics" class="btn btn-primary btn-sm">下載全部 .ics</button>
+        </div>
+        <div id="calendar-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-bookings" class="hidden">
+      <div class="card">
+        <div class="toolbar">
+          <h2 style="margin:0;">Book 場管理</h2>
+          <button id="btn-add-booking" class="btn btn-primary btn-sm">＋ 新增 Book 場</button>
+        </div>
+        <div id="bookings-list"></div>
+      </div>
+    </section>
   </main>
+</div>
 
-  <script>
-    const PASSCODE = '17b';
-    const STORAGE_KEY = 'group_tennis_v12';
-    const ADMIN_NAME = '慧慧';
-    const DEFAULT_COVER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='400'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231f6f4a'/%3E%3Cstop offset='100%25' stop-color='%2359a982'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='400' fill='url(%23g)'/%3E%3C/svg%3E";
+<!-- 課堂／練習 Modal -->
+<div id="session-modal" class="modal-backdrop hidden">
+  <div class="modal">
+    <h3 id="session-modal-title">新增課堂／練習</h3>
+    <form id="session-form">
+      <input type="hidden" id="s-id" />
+      <div class="row-2">
+        <div class="field">
+          <label for="s-type">類型</label>
+          <select id="s-type" class="select">
+            <option value="lesson">網球堂</option>
+            <option value="practice">自己練習</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="s-max">限定人數（0 或留空＝不限）</label>
+          <input id="s-max" class="input" type="number" min="0" max="30" step="1" placeholder="例如：6" />
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label for="s-date">日期</label>
+          <input id="s-date" class="input" type="date" required />
+        </div>
+        <div class="field">
+          <label for="s-slot">時間（一小時一節）</label>
+          <select id="s-slot" class="select" required></select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="s-location">地點</label>
+        <input id="s-location" class="input" type="text" placeholder="輸入地點" required />
+        <div class="quick-loc">
+          <button type="button" class="btn-pill" data-fill-target="s-location" data-fill-value="牽晴間">牽晴間</button>
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label for="s-court-fee">場錢 HK$</label>
+          <input id="s-court-fee" class="input" type="number" min="0" step="1" placeholder="例如：120" />
+        </div>
+        <div class="field">
+          <label for="s-coach-fee">教練錢 HK$</label>
+          <input id="s-coach-fee" class="input" type="number" min="0" step="1" placeholder="例如：600" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="s-note">備註（選填）</label>
+        <textarea id="s-note" class="textarea" placeholder="場地編號、帶波等"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="session-modal">取消</button>
+        <button type="submit" class="btn btn-primary">儲存</button>
+      </div>
+    </form>
+  </div>
+</div>
 
-    const state = {
-      currentMember: ADMIN_NAME,
-      filter: 'all',
-      cover: DEFAULT_COVER,
-      sessions: [],
-      courts: []
-    };
+<!-- Book 場 Modal -->
+<div id="booking-modal" class="modal-backdrop hidden">
+  <div class="modal">
+    <h3 id="booking-modal-title">新增 Book 場</h3>
+    <form id="booking-form">
+      <input type="hidden" id="b-id" />
+      <div class="row-2">
+        <div class="field">
+          <label for="b-date">日期</label>
+          <input id="b-date" class="input" type="date" required />
+        </div>
+        <div class="field">
+          <label for="b-slot">時間（一小時一節）</label>
+          <select id="b-slot" class="select" required></select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="b-location">地點</label>
+        <input id="b-location" class="input" type="text" placeholder="輸入地點" required />
+        <div class="quick-loc">
+          <button type="button" class="btn-pill" data-fill-target="b-location" data-fill-value="牽晴間">牽晴間</button>
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label for="b-court">場號（選填）</label>
+          <input id="b-court" class="input" type="text" placeholder="例如：1 號場" />
+        </div>
+        <div class="field">
+          <label for="b-owner">負責人</label>
+          <select id="b-owner" class="select"></select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="b-fee">場租總額 HK$（選填）</label>
+        <input id="b-fee" class="input" type="number" min="0" step="1" placeholder="例如：120" />
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="booking-modal">取消</button>
+        <button type="submit" class="btn btn-primary">儲存</button>
+      </div>
+    </form>
+  </div>
+</div>
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (parsed.cover) state.cover = parsed.cover;
-        if (Array.isArray(parsed.sessions)) state.sessions = parsed.sessions;
-        if (Array.isArray(parsed.courts)) state.courts = parsed.courts;
-      } catch (_) {}
-    }
+<!-- 報名成功後自動彈出通知 Modal -->
+<div id="notify-modal" class="modal-backdrop hidden">
+  <div class="modal">
+    <h3 id="notify-title">報名成功！立即發出通知</h3>
+    <p id="notify-summary" style="font-size:0.92rem; color:var(--muted); white-space:pre-line; background:var(--surface-2); padding:12px; border-radius:10px;"></p>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+      <a id="notify-gcal" class="btn btn-primary" href="#" target="_blank" rel="noopener">加入 Google Calendar</a>
+      <a id="notify-wa" class="btn btn-outline" href="#" target="_blank" rel="noopener">發出 WhatsApp 通知</a>
+      <button id="notify-ics" type="button" class="btn btn-outline">下載 .ics</button>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" data-close-modal="notify-modal">完成</button>
+    </div>
+  </div>
+</div>
 
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          cover: state.cover,
-          sessions: state.sessions,
-          courts: state.courts
-        }));
-      } catch (_) {}
-    }
+<div id="toast" class="toast hidden"></div>
 
-    function populateSlots() {
-      const options = [];
-      for (let h = 7; h <= 21; h++) {
-        const start = String(h).padStart(2, '0') + ':00';
-        const end = String(h + 1).padStart(2, '0') + ':00';
-        options.push(`<option value="${start} - ${end}">${start} - ${end}</option>`);
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'group_tennis_v13';
+  const COVER_KEY = 'group_tennis_cover_v13';
+  const PASSCODE = '17b';
+  const ADMIN_NAME = '慧慧';
+  const MEMBERS = ['慧慧', '呀麟', '揚仔', 'Izzy', '肥傑', '鄧永傑'];
+
+  // 如想完全寫死封面圖，可在此填入圖片 URL 或 Base64 DataURL
+  const FIXED_COVER_URL = '';
+
+  const TIME_SLOTS = [];
+  for (let h = 7; h <= 21; h++) {
+    const start = String(h).padStart(2, '0') + ':00';
+    const end = String(h + 1).padStart(2, '0') + ':00';
+    TIME_SLOTS.push(`${start} - ${end}`);
+  }
+
+  const DEFAULT_COVER_SVG = `
+    <svg viewBox="0 0 1200 500" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="courtBg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#2e7d32"/>
+          <stop offset="100%" stop-color="#4e9a51"/>
+        </linearGradient>
+      </defs>
+      <rect width="1200" height="500" fill="url(#courtBg)"/>
+      <rect x="80" y="55" width="1040" height="390" fill="none" stroke="#ffffff" stroke-width="6" opacity="0.9"/>
+      <line x1="80" y1="115" x2="1120" y2="115" stroke="#ffffff" stroke-width="4" opacity="0.8"/>
+      <line x1="80" y1="385" x2="1120" y2="385" stroke="#ffffff" stroke-width="4" opacity="0.8"/>
+      <line x1="600" y1="55" x2="600" y2="445" stroke="#ffffff" stroke-width="6" opacity="0.9"/>
+      <line x1="340" y1="115" x2="340" y2="385" stroke="#ffffff" stroke-width="4" opacity="0.8"/>
+      <line x1="860" y1="115" x2="860" y2="385" stroke="#ffffff" stroke-width="4" opacity="0.8"/>
+      <line x1="340" y1="250" x2="860" y2="250" stroke="#ffffff" stroke-width="4" opacity="0.8"/>
+      <circle cx="980" cy="145" r="24" fill="#c7e628" stroke="#1f5a22" stroke-width="3"/>
+      <path d="M960 137C971 141 976 153 975 168" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </svg>`;
+
+  const defaultState = () => ({
+    currentMember: '慧慧',
+    sessions: [
+      {
+        id: 's-demo-1',
+        type: 'lesson',
+        date: '2026-12-29',
+        slot: '20:00 - 21:00',
+        location: '牽晴間',
+        maxAttendees: 6,
+        courtFee: 120,
+        coachFee: 600,
+        note: '記得帶水同球拍',
+        attendees: ['慧慧', '呀麟', '揚仔']
       }
-      document.getElementById('session-slot').innerHTML = options.join('');
-      document.getElementById('court-slot').innerHTML = options.join('');
-    }
-
-    function lockApp() {
-      document.getElementById('lock-screen').classList.remove('hidden');
-      document.getElementById('app-shell').classList.add('hidden');
-      document.getElementById('passcode-input').value = '';
-      document.getElementById('lock-error').textContent = '';
-    }
-
-    function unlockApp(value) {
-      const norm = String(value || '').trim().toLowerCase();
-      if (norm !== PASSCODE) {
-        document.getElementById('lock-error').textContent = '密碼不正確，請再試一次。';
-        return;
+    ],
+    bookings: [
+      {
+        id: 'b-demo-1',
+        date: '2026-12-30',
+        slot: '19:00 - 20:00',
+        location: '牽晴間',
+        court: '1 號場',
+        owner: '慧慧',
+        fee: 120
       }
-      document.getElementById('lock-error').textContent = '';
-      document.getElementById('lock-screen').classList.add('hidden');
-      document.getElementById('app-shell').classList.remove('hidden');
-      renderAll();
-    }
+    ]
+  });
 
-    function buildWhatsAppLink(text) {
-      return 'https://wa.me/?text=' + encodeURIComponent(text);
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('group_tennis_v12');
+      if (!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      return {
+        currentMember: MEMBERS.includes(parsed.currentMember) ? parsed.currentMember : '慧慧',
+        sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
+        bookings: Array.isArray(parsed.bookings) ? parsed.bookings : []
+      };
+    } catch (_) {
+      return defaultState();
     }
+  }
 
-    function renderCover() {
-      document.getElementById('cover-img').src = state.cover || DEFAULT_COVER;
-      const isAdmin = state.currentMember === ADMIN_NAME;
-      document.getElementById('cover-admin-controls').classList.toggle('hidden', !isAdmin);
-      document.getElementById('cover-status').textContent = isAdmin
-        ? '管理員模式（慧慧）：可更換或重設封面'
-        : '封面已鎖定：只有慧慧可更換';
+  function loadCover() {
+    if (FIXED_COVER_URL) return FIXED_COVER_URL;
+    try {
+      return localStorage.getItem(COVER_KEY) || '';
+    } catch (_) {
+      return '';
     }
+  }
 
-    function renderSessions() {
-      const list = document.getElementById('session-list');
-      const items = state.sessions.filter(s => state.filter === 'all' || s.type === state.filter);
-      if (!items.length) {
-        list.innerHTML = '<p style="color:var(--muted);">暫無紀錄。</p>';
-        return;
+  let state = loadState();
+  let coverDataUrl = loadCover();
+  let activeTab = 'sessions';
+  let activeFilter = 'all';
+  let lastNotifySession = null;
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {
+      showToast('儲存空間已滿，請清理部分資料');
+    }
+  }
+
+  function saveCover(dataUrl) {
+    coverDataUrl = dataUrl;
+    try {
+      if (dataUrl) {
+        localStorage.setItem(COVER_KEY, dataUrl);
+      } else {
+        localStorage.removeItem(COVER_KEY);
       }
-      list.innerHTML = items.map(s => {
-        const msg = `【三五成群學網球】${s.type}\n日期：${s.date}\n時間：${s.slot}\n地點：${s.location}`;
-        return `
-          <div class="list-item">
-            <div>
-              <strong>${s.type}</strong> · ${s.date} · ${s.slot}<br/>
-              <span style="color:var(--muted);">地點：${s.location}</span>
-            </div>
-            <div class="controls">
-              <a class="btn" href="${buildWhatsAppLink(msg)}" target="_blank" rel="noopener">WhatsApp 提醒</a>
-              <button class="btn" data-del-session="${s.id}" type="button">刪除</button>
-            </div>
-          </div>
-        `;
-      }).join('');
+      return true;
+    } catch (_) {
+      showToast('封面圖片太大，儲存失敗，請選用較小圖片');
+      return false;
+    }
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.add('hidden'), 2400);
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function calcFees(s) {
+    const court = Number(s.courtFee || 0);
+    const coach = Number(s.coachFee || 0);
+    const total = court + coach;
+    const count = (s.attendees || []).length;
+    const perPerson = count > 0 && total > 0 ? Math.ceil(total / count) : 0;
+    return { court, coach, total, count, perPerson };
+  }
+
+  function populateSelects() {
+    const memberSel = document.getElementById('member-select');
+    memberSel.innerHTML = MEMBERS.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+    memberSel.value = state.currentMember;
+
+    const ownerSel = document.getElementById('b-owner');
+    ownerSel.innerHTML = MEMBERS.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+
+    const slotOpts = TIME_SLOTS.map(t => `<option value="${t}">${t}</option>`).join('');
+    document.getElementById('s-slot').innerHTML = slotOpts;
+    document.getElementById('b-slot').innerHTML = slotOpts;
+  }
+
+  function renderCover() {
+    const stage = document.getElementById('cover-stage');
+    if (coverDataUrl) {
+      stage.innerHTML = `<img src="${coverDataUrl}" alt="三五成群學網球封面" />`;
+    } else {
+      stage.innerHTML = DEFAULT_COVER_SVG;
     }
 
-    function renderCourts() {
-      const list = document.getElementById('court-list');
-      if (!state.courts.length) {
-        list.innerHTML = '<p style="color:var(--muted);">暫無 Book 場紀錄。</p>';
-        return;
-      }
-      list.innerHTML = state.courts.map(c => {
-        const share = c.fee > 0 ? Math.ceil(c.fee / 6) : 0;
-        return `
-          <div class="list-item">
-            <div>
-              <strong>${c.location}</strong> · ${c.date} · ${c.slot}<br/>
-              <span style="color:var(--muted);">場費：HK$${c.fee}（6人分攤約 HK$${share}/人）</span>
-            </div>
-            <button class="btn" data-del-court="${c.id}" type="button">刪除</button>
-          </div>
-        `;
-      }).join('');
+    const isAdmin = state.currentMember === ADMIN_NAME;
+    const controls = document.getElementById('cover-controls');
+    const status = document.getElementById('cover-status');
+    if (isAdmin) {
+      controls.classList.remove('hidden');
+      status.textContent = coverDataUrl
+        ? '已固定保存封面（慧慧可更換或重設）'
+        : '目前身分為管理員（慧慧），可上載固定封面相片';
+    } else {
+      controls.classList.add('hidden');
+      status.textContent = '封面已固定鎖定 · 僅慧慧可更換';
     }
+  }
 
-    function renderAll() {
-      renderCover();
-      renderSessions();
-      renderCourts();
-    }
+  function parseSlotToGoogleDates(dateStr, slotStr) {
+    const [start, end] = String(slotStr || '09:00 - 10:00').split(' - ');
+    const d = dateStr.replace(/-/g, '');
+    const s = (start || '09:00').replace(':', '') + '00';
+    const e = (end || '10:00').replace(':', '') + '00';
+    return { start: `${d}T${s}`, end: `${d}T${e}` };
+  }
 
-    document.addEventListener('DOMContentLoaded', () => {
-      loadState();
-      populateSlots();
-      lockApp();
-
-      document.getElementById('lock-form').addEventListener('submit', e => {
-        e.preventDefault();
-        unlockApp(document.getElementById('passcode-input').value);
-      });
-
-      document.getElementById('lock-btn').addEventListener('click', lockApp);
-
-      document.getElementById('member-select').addEventListener('change', e => {
-        state.currentMember = e.target.value;
-        renderCover();
-      });
-
-      document.getElementById('cover-upload-btn').addEventListener('click', () => {
-        if (state.currentMember !== ADMIN_NAME) return;
-        document.getElementById('cover-file').click();
-      });
-
-      document.getElementById('cover-file').addEventListener('change', e => {
-        if (state.currentMember !== ADMIN_NAME) return;
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          state.cover = reader.result;
-          saveState();
-          renderCover();
-        };
-        reader.readAsDataURL(file);
-      });
-
-      document.getElementById('cover-reset-btn').addEventListener('click', () => {
-        if (state.currentMember !== ADMIN_NAME) return;
-        state.cover = DEFAULT_COVER;
-        saveState();
-        renderCover();
-      });
-
-      document.querySelectorAll('[data-tab]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const tab = btn.dataset.tab;
-          document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('primary', b === btn));
-          ['sessions', 'courts', 'aims'].forEach(name => {
-            document.getElementById('tab-' + name).classList.toggle('hidden', name !== tab);
-          });
-        });
-      });
-
-      document.querySelectorAll('[data-filter]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.filter = btn.dataset.filter;
-          document.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('primary', b === btn));
-          renderSessions();
-        });
-      });
-
-      document.getElementById('preset-location-btn').addEventListener('click', () => {
-        document.getElementById('session-location').value = '牽晴間';
-      });
-      document.getElementById('court-preset-btn').addEventListener('click', () => {
-        document.getElementById('court-location').value = '牽晴間';
-      });
-
-      document.getElementById('session-form').addEventListener('submit', e => {
-        e.preventDefault();
-        state.sessions.unshift({
-          id: Date.now(),
-          type: document.getElementById('session-type').value,
-          location: document.getElementById('session-location').value.trim(),
-          date: document.getElementById('session-date').value,
-          slot: document.getElementById('session-slot').value
-        });
-        saveState();
-        renderSessions();
-        e.target.reset();
-      });
-
-      document.getElementById('court-form').addEventListener('submit', e => {
-        e.preventDefault();
-        state.courts.unshift({
-          id: Date.now(),
-          location: document.getElementById('court-location').value.trim(),
-          fee: Number(document.getElementById('court-fee').value) || 0,
-          date: document.getElementById('court-date').value,
-          slot: document.getElementById('court-slot').value
-        });
-        saveState();
-        renderCourts();
-        e.target.reset();
-      });
-
-      document.getElementById('session-list').addEventListener('click', e => {
-        const id = e.target.dataset.delSession;
-        if (!id) return;
-        state.sessions = state.sessions.filter(s => String(s.id) !== String(id));
-        saveState();
-        renderSessions();
-      });
-
-      document.getElementById('court-list').addEventListener('click', e => {
-        const id = e.target.dataset.delCourt;
-        if (!id) return;
-        state.courts = state.courts.filter(c => String(c.id) !== String(id));
-        saveState();
-        renderCourts();
-      });
+  function buildGoogleCalUrl(title, dateStr, slotStr, location, details) {
+    const { start, end } = parseSlotToGoogleDates(dateStr, slotStr);
+    const params = new URLSearchParams({
+      action: 'TEMPLATE',
+      text: title,
+      dates: `${start}/${end}`,
+      location: location || '',
+      details: details || ''
     });
-  </script>
+    return `https://calendar.google.com/calendar/render?${params.toString()}`;
+  }
+
+  function downloadIcs(events, filename) {
+    const lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//三五成群學網球//HK//ZH',
+      'CALSCALE:GREGORIAN'
+    ];
+    events.forEach(ev => {
+      const { start, end } = parseSlotToGoogleDates(ev.date, ev.slot);
+      lines.push(
+        'BEGIN:VEVENT',
+        `UID:${ev.id}@group-tennis-hk`,
+        `SUMMARY:${ev.title}`,
+        `DTSTART:${start}`,
+        `DTEND:${end}`,
+        `LOCATION:${ev.location || ''}`,
+        `DESCRIPTION:${(ev.details || '').replace(/\n/g, '\\n')}`,
+        'END:VEVENT'
+      );
+    });
+    lines.push('END:VCALENDAR');
+    const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function buildSessionNotifyText(s, actionLabel) {
+    const label = s.type === 'lesson' ? '網球堂' : '自己練習';
+    const { court, coach, total, count, perPerson } = calcFees(s);
+    const capText = Number(s.maxAttendees) > 0 ? `${count} / ${s.maxAttendees} 人` : `${count} 人（不限）`;
+    const lines = [
+      `【三五成群學網球】${actionLabel || ''}`,
+      `${label}`,
+      `日期：${s.date}`,
+      `時間：${s.slot}`,
+      `地點：${s.location}`,
+      `參加人數：${capText}`,
+      `名單：${(s.attendees || []).join('、') || '暫無'}`
+    ];
+    if (total > 0) {
+      lines.push(`費用：場錢 HK$${court} + 教練錢 HK$${coach} = 總共 HK$${total}`);
+      lines.push(`人均收費：約 HK$${perPerson} / 人`);
+    }
+    if (s.note) lines.push(`備註：${s.note}`);
+    return lines.join('\n');
+  }
+
+  function openNotifyModal(s, actionLabel) {
+    lastNotifySession = s;
+    const text = buildSessionNotifyText(s, actionLabel);
+    const label = s.type === 'lesson' ? '網球堂' : '自己練習';
+    document.getElementById('notify-title').textContent = `${state.currentMember} ${actionLabel}！`;
+    document.getElementById('notify-summary').textContent = text;
+    document.getElementById('notify-gcal').href = buildGoogleCalUrl(`三五成群：${label}`, s.date, s.slot, s.location, text);
+    document.getElementById('notify-wa').href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+    openModal('notify-modal');
+  }
+
+  function renderSessions() {
+    const wrap = document.getElementById('sessions-list');
+    const list = state.sessions
+      .filter(s => activeFilter === 'all' || s.type === activeFilter)
+      .sort((a, b) => (a.date + a.slot).localeCompare(b.date + b.slot));
+
+    if (!list.length) {
+      wrap.innerHTML = `<p style="color:var(--muted); margin:8px 0;">暫時未有記錄。</p>`;
+      return;
+    }
+
+    wrap.innerHTML = list.map(s => {
+      const label = s.type === 'lesson' ? '網球堂' : '自己練習';
+      const badgeCls = s.type === 'lesson' ? 'badge-lesson' : 'badge-practice';
+      const attendees = s.attendees || [];
+      const joined = attendees.includes(state.currentMember);
+      const max = Number(s.maxAttendees || 0);
+      const isFull = max > 0 && attendees.length >= max;
+      const capText = max > 0 ? `${attendees.length} / ${max} 人` : `${attendees.length} 人`;
+      const { court, coach, total, perPerson } = calcFees(s);
+      const waText = buildSessionNotifyText(s, '最新通知');
+      const gcalUrl = buildGoogleCalUrl(`三五成群：${label}`, s.date, s.slot, s.location, waText);
+
+      let joinBtn = '';
+      if (joined) {
+        joinBtn = `<button class="btn btn-sm btn-outline" data-toggle-attend="${escapeHtml(s.id)}">取消出席</button>`;
+      } else if (isFull) {
+        joinBtn = `<button class="btn btn-sm btn-outline" disabled>已滿額</button>`;
+      } else {
+        joinBtn = `<button class="btn btn-sm btn-primary" data-toggle-attend="${escapeHtml(s.id)}">我要出席</button>`;
+      }
+
+      return `
+        <div class="item-card">
+          <div class="item-head">
+            <div>
+              <span class="badge ${badgeCls}">${label}</span>
+              ${isFull ? `<span class="badge badge-full" style="margin-left:4px;">已滿額</span>` : ''}
+              <strong style="margin-left:8px;">${escapeHtml(s.date)} · ${escapeHtml(s.slot)}</strong>
+            </div>
+            ${joinBtn}
+          </div>
+          <div class="item-meta">
+            地點：<strong>${escapeHtml(s.location)}</strong> ｜ 人數：<strong>${capText}</strong>
+            ${s.note ? `<br/>備註：${escapeHtml(s.note)}` : ''}
+          </div>
+          ${total > 0 ? `
+            <div class="fee-box">
+              <span>場錢：HK$${court}</span>
+              <span>教練錢：HK$${coach}</span>
+              <span>總額：HK$${total}</span>
+              <span class="fee-highlight">人均：${perPerson > 0 ? `HK$${perPerson} / 人` : '未有人報名'}</span>
+            </div>` : ''}
+          <div class="attendees">
+            ${attendees.map(m => `<span class="attendee-tag ${m === state.currentMember ? 'me' : ''}">${escapeHtml(m)}</span>`).join('') || '<span style="font-size:0.82rem;color:var(--muted);">暫無人報名</span>'}
+          </div>
+          <div class="item-actions">
+            <a class="btn btn-outline btn-sm" href="${gcalUrl}" target="_blank" rel="noopener">Google Calendar</a>
+            <button class="btn btn-outline btn-sm" data-ics-session="${escapeHtml(s.id)}">.ics</button>
+            <a class="btn btn-outline btn-sm" href="https://wa.me/?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener">WhatsApp 提醒</a>
+            <button class="btn btn-outline btn-sm" data-edit-session="${escapeHtml(s.id)}">編輯</button>
+            <button class="btn btn-danger btn-sm" data-del-session="${escapeHtml(s.id)}">刪除</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function renderBookings() {
+    const wrap = document.getElementById('bookings-list');
+    const list = [...state.bookings].sort((a, b) => (a.date + a.slot).localeCompare(b.date + b.slot));
+
+    if (!list.length) {
+      wrap.innerHTML = `<p style="color:var(--muted); margin:8px 0;">暫時未有 Book 場記錄。</p>`;
+      return;
+    }
+
+    wrap.innerHTML = list.map(b => {
+      const feeText = Number(b.fee) > 0 ? `HK$${b.fee}` : '未填';
+      const extra = `場號：${b.court || '未填'}｜負責人：${b.owner}｜場租：${feeText}`;
+      const waText = `【三五成群學網球】Book 場提醒\n日期：${b.date}\n時間：${b.slot}\n地點：${b.location}\n${extra}`;
+      const gcalUrl = buildGoogleCalUrl(`三五成群 Book 場`, b.date, b.slot, b.location, extra);
+      return `
+        <div class="item-card">
+          <div class="item-head">
+            <div>
+              <span class="badge badge-book">Book 場</span>
+              <strong style="margin-left:8px;">${escapeHtml(b.date)} · ${escapeHtml(b.slot)}</strong>
+            </div>
+          </div>
+          <div class="item-meta">
+            地點：<strong>${escapeHtml(b.location)}</strong>${b.court ? `（${escapeHtml(b.court)}）` : ''}<br/>
+            負責人：${escapeHtml(b.owner)} ｜ 場租：${escapeHtml(feeText)}
+          </div>
+          <div class="item-actions">
+            <a class="btn btn-outline btn-sm" href="${gcalUrl}" target="_blank" rel="noopener">Google Calendar</a>
+            <button class="btn btn-outline btn-sm" data-ics-booking="${escapeHtml(b.id)}">.ics</button>
+            <a class="btn btn-outline btn-sm" href="https://wa.me/?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener">WhatsApp 提醒</a>
+            <button class="btn btn-outline btn-sm" data-edit-booking="${escapeHtml(b.id)}">編輯</button>
+            <button class="btn btn-danger btn-sm" data-del-booking="${escapeHtml(b.id)}">刪除</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function renderCalendar() {
+    const wrap = document.getElementById('calendar-list');
+    const items = [
+      ...state.sessions.map(s => ({
+        id: s.id,
+        kind: s.type === 'lesson' ? '網球堂' : '自己練習',
+        badge: s.type === 'lesson' ? 'badge-lesson' : 'badge-practice',
+        date: s.date,
+        slot: s.slot,
+        location: s.location,
+        details: s.note || ''
+      })),
+      ...state.bookings.map(b => ({
+        id: b.id,
+        kind: 'Book 場',
+        badge: 'badge-book',
+        date: b.date,
+        slot: b.slot,
+        location: b.location,
+        details: `場號：${b.court || '未填'}｜負責人：${b.owner}`
+      }))
+    ].sort((a, b) => (a.date + a.slot).localeCompare(b.date + b.slot));
+
+    if (!items.length) {
+      wrap.innerHTML = `<p style="color:var(--muted); margin:8px 0;">未有任何排程。</p>`;
+      return;
+    }
+
+    wrap.innerHTML = items.map(ev => `
+      <div class="item-card">
+        <div class="item-head">
+          <div>
+            <span class="badge ${ev.badge}">${ev.kind}</span>
+            <strong style="margin-left:8px;">${escapeHtml(ev.date)} · ${escapeHtml(ev.slot)}</strong>
+          </div>
+          <span style="font-size:0.86rem; color:var(--muted);">${escapeHtml(ev.location)}</span>
+        </div>
+        ${ev.details ? `<div class="item-meta" style="margin-bottom:0;">${escapeHtml(ev.details)}</div>` : ''}
+      </div>`).join('');
+  }
+
+  function renderAll() {
+    populateSelects();
+    renderCover();
+    renderSessions();
+    renderCalendar();
+    renderBookings();
+  }
+
+  function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+  function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+  function unlock(raw) {
+    const val = String(raw || '').trim().toLowerCase();
+    const err = document.getElementById('lock-error');
+    if (val !== PASSCODE) {
+      err.textContent = '密碼不正確，請再試一次。';
+      return;
+    }
+    err.textContent = '';
+    const lockEl = document.getElementById('lock-screen');
+    lockEl.classList.add('hidden');
+    lockEl.style.display = 'none';
+    document.getElementById('app-shell').classList.remove('hidden');
+    renderAll();
+  }
+
+  function lock() {
+    const lockEl = document.getElementById('lock-screen');
+    lockEl.classList.remove('hidden');
+    lockEl.style.display = 'flex';
+    document.getElementById('app-shell').classList.add('hidden');
+    document.getElementById('lock-password').value = '';
+    document.getElementById('lock-error').textContent = '';
+  }
+
+  // 自動壓縮封面相片後存入 localStorage，解決重新登入唔見咗嘅問題
+  function handleCoverFile(file) {
+    if (state.currentMember !== ADMIN_NAME) {
+      showToast('僅慧慧可更換封面圖片');
+      return;
+    }
+    if (!file || !file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 1200;
+        let w = img.width;
+        let h = img.height;
+        if (w > maxW) {
+          h = Math.round(h * (maxW / w));
+          w = maxW;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const compressed = canvas.toDataURL('image/jpeg', 0.82);
+        if (saveCover(compressed)) {
+          renderCover();
+          showToast('固定封面已儲存，下次登入會自動顯示');
+        }
+      };
+      img.src = String(reader.result || '');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  document.getElementById('lock-form').addEventListener('submit', e => {
+    e.preventDefault();
+    unlock(document.getElementById('lock-password').value);
+  });
+
+  document.getElementById('btn-lock').addEventListener('click', lock);
+
+  document.getElementById('member-select').addEventListener('change', e => {
+    state.currentMember = e.target.value;
+    saveState();
+    renderAll();
+    showToast(`已切換身分為 ${state.currentMember}`);
+  });
+
+  document.getElementById('btn-change-cover').addEventListener('click', () => {
+    if (state.currentMember !== ADMIN_NAME) return showToast('僅慧慧可更換封面');
+    document.getElementById('cover-file').click();
+  });
+  document.getElementById('cover-file').addEventListener('change', e => {
+    handleCoverFile(e.target.files[0]);
+    e.target.value = '';
+  });
+  document.getElementById('btn-reset-cover').addEventListener('click', () => {
+    if (state.currentMember !== ADMIN_NAME) return showToast('僅慧慧可重設封面');
+    saveCover('');
+    renderCover();
+    showToast('已重設預設封面');
+  });
+
+  const stage = document.getElementById('cover-stage');
+  stage.addEventListener('dragover', e => {
+    if (state.currentMember === ADMIN_NAME) e.preventDefault();
+  });
+  stage.addEventListener('drop', e => {
+    e.preventDefault();
+    if (e.dataTransfer && e.dataTransfer.files[0]) handleCoverFile(e.dataTransfer.files[0]);
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeTab = btn.dataset.tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+      ['sessions', 'calendar', 'bookings'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== activeTab);
+      });
+      renderAll();
+    });
+  });
+
+  document.querySelectorAll('.filter-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      activeFilter = chip.dataset.filter;
+      document.querySelectorAll('.filter-chip').forEach(c => c.classList.toggle('active', c === chip));
+      renderSessions();
+    });
+  });
+
+  document.querySelectorAll('[data-close-modal]').forEach(btn => {
+    btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+  });
+
+  document.querySelectorAll('[data-fill-target]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.dataset.fillTarget);
+      if (target) {
+        target.value = btn.dataset.fillValue;
+        target.focus();
+      }
+    });
+  });
+
+  document.getElementById('notify-ics').addEventListener('click', () => {
+    if (!lastNotifySession) return;
+    const s = lastNotifySession;
+    downloadIcs([{
+      id: s.id, title: `三五成群：${s.type === 'lesson' ? '網球堂' : '自己練習'}`,
+      date: s.date, slot: s.slot, location: s.location, details: buildSessionNotifyText(s, '行事曆提醒')
+    }], `${s.date}_tennis.ics`);
+  });
+
+  document.getElementById('btn-add-session').addEventListener('click', () => {
+    document.getElementById('session-modal-title').textContent = '新增課堂／練習';
+    document.getElementById('s-id').value = '';
+    document.getElementById('s-type').value = 'lesson';
+    document.getElementById('s-max').value = '6';
+    document.getElementById('s-date').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('s-slot').value = '20:00 - 21:00';
+    document.getElementById('s-location').value = '';
+    document.getElementById('s-court-fee').value = '';
+    document.getElementById('s-coach-fee').value = '';
+    document.getElementById('s-note').value = '';
+    openModal('session-modal');
+  });
+
+  document.getElementById('session-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const id = document.getElementById('s-id').value;
+    const payload = {
+      id: id || `s-${Date.now()}`,
+      type: document.getElementById('s-type').value,
+      maxAttendees: Number(document.getElementById('s-max').value || 0),
+      date: document.getElementById('s-date').value,
+      slot: document.getElementById('s-slot').value,
+      location: document.getElementById('s-location').value.trim(),
+      courtFee: Number(document.getElementById('s-court-fee').value || 0),
+      coachFee: Number(document.getElementById('s-coach-fee').value || 0),
+      note: document.getElementById('s-note').value.trim()
+    };
+    if (id) {
+      const idx = state.sessions.findIndex(x => x.id === id);
+      if (idx > -1) state.sessions[idx] = { ...state.sessions[idx], ...payload };
+    } else {
+      state.sessions.push({ ...payload, attendees: [state.currentMember] });
+    }
+    saveState();
+    closeModal('session-modal');
+    renderAll();
+    showToast('已儲存課堂／練習');
+  });
+
+  document.getElementById('btn-add-booking').addEventListener('click', () => {
+    document.getElementById('booking-modal-title').textContent = '新增 Book 場';
+    document.getElementById('b-id').value = '';
+    document.getElementById('b-date').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('b-slot').value = '19:00 - 20:00';
+    document.getElementById('b-location').value = '';
+    document.getElementById('b-court').value = '';
+    document.getElementById('b-owner').value = state.currentMember;
+    document.getElementById('b-fee').value = '';
+    openModal('booking-modal');
+  });
+
+  document.getElementById('booking-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const id = document.getElementById('b-id').value;
+    const payload = {
+      id: id || `b-${Date.now()}`,
+      date: document.getElementById('b-date').value,
+      slot: document.getElementById('b-slot').value,
+      location: document.getElementById('b-location').value.trim(),
+      court: document.getElementById('b-court').value.trim(),
+      owner: document.getElementById('b-owner').value,
+      fee: Number(document.getElementById('b-fee').value || 0)
+    };
+    if (id) {
+      const idx = state.bookings.findIndex(x => x.id === id);
+      if (idx > -1) state.bookings[idx] = payload;
+    } else {
+      state.bookings.push(payload);
+    }
+    saveState();
+    closeModal('booking-modal');
+    renderAll();
+    showToast('已儲存 Book 場記錄');
+  });
+
+  document.getElementById('btn-export-all-ics').addEventListener('click', () => {
+    const events = [
+      ...state.sessions.map(s => ({
+        id: s.id, title: `三五成群：${s.type === 'lesson' ? '網球堂' : '自己練習'}`,
+        date: s.date, slot: s.slot, location: s.location, details: buildSessionNotifyText(s, '')
+      })),
+      ...state.bookings.map(b => ({
+        id: b.id, title: `三五成群：Book 場`,
+        date: b.date, slot: b.slot, location: b.location, details: `場號：${b.court || '未填'}｜負責人：${b.owner}`
+      }))
+    ];
+    if (!events.length) return showToast('未有可匯出的排程');
+    downloadIcs(events, 'group_tennis_all.ics');
+  });
+
+  document.body.addEventListener('click', e => {
+    const attendId = e.target.getAttribute('data-toggle-attend');
+    if (attendId) {
+      const s = state.sessions.find(x => x.id === attendId);
+      if (!s) return;
+      s.attendees = s.attendees || [];
+      const joined = s.attendees.includes(state.currentMember);
+      if (joined) {
+        s.attendees = s.attendees.filter(m => m !== state.currentMember);
+        saveState(); renderSessions();
+        openNotifyModal(s, '已取消出席');
+      } else {
+        const max = Number(s.maxAttendees || 0);
+        if (max > 0 && s.attendees.length >= max) {
+          showToast('名額已滿，未能報名');
+          return;
+        }
+        s.attendees.push(state.currentMember);
+        saveState(); renderSessions();
+        openNotifyModal(s, '已成功報名');
+      }
+      return;
+    }
+
+    const editS = e.target.getAttribute('data-edit-session');
+    if (editS) {
+      const s = state.sessions.find(x => x.id === editS);
+      if (!s) return;
+      document.getElementById('session-modal-title').textContent = '編輯課堂／練習';
+      document.getElementById('s-id').value = s.id;
+      document.getElementById('s-type').value = s.type;
+      document.getElementById('s-max').value = s.maxAttendees || '';
+      document.getElementById('s-date').value = s.date;
+      document.getElementById('s-slot').value = s.slot;
+      document.getElementById('s-location').value = s.location;
+      document.getElementById('s-court-fee').value = s.courtFee || '';
+      document.getElementById('s-coach-fee').value = s.coachFee || '';
+      document.getElementById('s-note').value = s.note || '';
+      openModal('session-modal'); return;
+    }
+
+    const delS = e.target.getAttribute('data-del-session');
+    if (delS) {
+      state.sessions = state.sessions.filter(x => x.id !== delS);
+      saveState(); renderAll(); showToast('已刪除記錄'); return;
+    }
+
+    const icsS = e.target.getAttribute('data-ics-session');
+    if (icsS) {
+      const s = state.sessions.find(x => x.id === icsS);
+      if (!s) return;
+      downloadIcs([{
+        id: s.id, title: `三五成群：${s.type === 'lesson' ? '網球堂' : '自己練習'}`,
+        date: s.date, slot: s.slot, location: s.location, details: buildSessionNotifyText(s, '')
+      }], `${s.date}_tennis.ics`);
+      return;
+    }
+
+    const editB = e.target.getAttribute('data-edit-booking');
+    if (editB) {
+      const b = state.bookings.find(x => x.id === editB);
+      if (!b) return;
+      document.getElementById('booking-modal-title').textContent = '編輯 Book 場';
+      document.getElementById('b-id').value = b.id;
+      document.getElementById('b-date').value = b.date;
+      document.getElementById('b-slot').value = b.slot;
+      document.getElementById('b-location').value = b.location;
+      document.getElementById('b-court').value = b.court || '';
+      document.getElementById('b-owner').value = b.owner || '慧慧';
+      document.getElementById('b-fee').value = b.fee || '';
+      openModal('booking-modal'); return;
+    }
+
+    const delB = e.target.getAttribute('data-del-booking');
+    if (delB) {
+      state.bookings = state.bookings.filter(x => x.id !== delB);
+      saveState(); renderAll(); showToast('已刪除 Book 場記錄'); return;
+    }
+
+    const icsB = e.target.getAttribute('data-ics-booking');
+    if (icsB) {
+      const b = state.bookings.find(x => x.id === icsB);
+      if (!b) return;
+      downloadIcs([{
+        id: b.id, title: '三五成群：Book 場',
+        date: b.date, slot: b.slot, location: b.location, details: `場號：${b.court || '未填'}｜負責人：${b.owner}`
+      }], `${b.date}_booking.ics`);
+    }
+  });
+})();
+</script>
 </body>
 </html>
