@@ -164,4 +164,1043 @@
     padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border);
     background: var(--surface); font-size: 0.82rem; font-weight: 600; cursor: pointer;
   }
-  .filter-chip.active { background: var(--ink);
+  .filter-chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .item-card {
+    border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+    margin-bottom: 10px; background: #fcfefd; width: 100%;
+  }
+  .item-head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 999px;
+    font-size: 0.76rem; font-weight: 700;
+  }
+  .badge-lesson { background: #e8f5e9; color: #1b5e20; }
+  .badge-practice { background: #fff8e1; color: #8d6e00; }
+  .badge-book { background: #e3f2fd; color: #1565c0; }
+  .badge-full { background: #ffebee; color: #c62828; }
+  .badge-owner { background: #f1f5f9; color: #334155; }
+  .item-meta { font-size: 0.88rem; color: var(--muted); margin: 6px 0 8px; word-break: break-word; }
+  .fee-box {
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    background: var(--surface-2); padding: 8px 10px; border-radius: 10px;
+    font-size: 0.82rem; margin: 8px 0;
+  }
+  .fee-highlight { font-weight: 800; color: var(--primary-dark); }
+  .item-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .attendees { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+  .attendee-tag {
+    padding: 3px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 600;
+    background: #eef4eb; color: var(--ink);
+  }
+  .attendee-tag.me { background: var(--accent); color: #1b2e13; }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 500;
+    background: rgba(15, 25, 18, 0.52);
+    display: flex; align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal {
+    background: var(--surface); width: 100%; max-width: 520px;
+    border-radius: 16px; padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    max-height: 90vh; overflow-y: auto;
+  }
+  .modal h3 { margin: 0 0 12px; font-size: 1.05rem; }
+  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; min-width: 0; }
+  .field label { font-size: 0.84rem; font-weight: 700; color: var(--ink); }
+  .input, .select, .textarea {
+    width: 100%; min-width: 0; min-height: 42px; padding: 8px 10px;
+    border: 1px solid var(--border); border-radius: 10px;
+    font-size: 16px;
+    font-family: inherit; background: #fff; color: var(--ink);
+  }
+  .textarea { min-height: 76px; resize: vertical; }
+  .row-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 640px) {
+    .row-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  }
+  .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .quick-loc { margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: #1e2d24; color: #fff; padding: 9px 16px; border-radius: 999px;
+    font-size: 0.84rem; font-weight: 600; z-index: 2000; max-width: 90vw; text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div id="lock-screen">
+  <div class="lock-card">
+    <svg width="56" height="56" viewBox="0 0 64 64" fill="none" aria-label="三五成群學網球 Logo">
+      <circle cx="32" cy="32" r="30" fill="#EDF3E8" stroke="#2E7D32" stroke-width="2.5"/>
+      <ellipse cx="25" cy="24" rx="8" ry="11" transform="rotate(-30 25 24)" stroke="#1F5A22" stroke-width="2.5" fill="#fff"/>
+      <line x1="30" y1="32" x2="40" y2="49" stroke="#1F5A22" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="39" cy="24" rx="8" ry="11" transform="rotate(30 39 24)" stroke="#2E7D32" stroke-width="2.5" fill="#fff"/>
+      <line x1="34" y1="32" x2="24" y2="49" stroke="#2E7D32" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="32" cy="37" r="7" fill="#C7E628" stroke="#1F5A22" stroke-width="2"/>
+      <path d="M26.5 34.5C29.5 35.5 31 39 30.5 43.2" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M37.5 34.5C34.5 35.5 33 39 33.5 43.2" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>
+    </svg>
+    <h1>三五成群學網球</h1>
+    <p>私人空間 · 請輸入群組密碼進入</p>
+    <form id="lock-form">
+      <input id="lock-password" class="lock-input" type="password" placeholder="輸入密碼" autocomplete="off" />
+      <div id="lock-error" class="lock-error"></div>
+      <button type="submit" class="btn btn-primary" style="width:100%; margin-top:8px;">解鎖進入</button>
+    </form>
+  </div>
+</div>
+
+<div id="app-shell" class="hidden">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <svg width="30" height="30" viewBox="0 0 64 64" fill="none">
+          <circle cx="32" cy="32" r="30" fill="#EDF3E8" stroke="#2E7D32" stroke-width="3"/>
+          <ellipse cx="25" cy="24" rx="8" ry="11" transform="rotate(-30 25 24)" stroke="#1F5A22" stroke-width="2.8" fill="#fff"/>
+          <line x1="30" y1="32" x2="40" y2="49" stroke="#1F5A22" stroke-width="3.2" stroke-linecap="round"/>
+          <ellipse cx="39" cy="24" rx="8" ry="11" transform="rotate(30 39 24)" stroke="#2E7D32" stroke-width="2.8" fill="#fff"/>
+          <line x1="34" y1="32" x2="24" y2="49" stroke="#2E7D32" stroke-width="3.2" stroke-linecap="round"/>
+          <circle cx="32" cy="37" r="7" fill="#C7E628" stroke="#1F5A22" stroke-width="2"/>
+        </svg>
+        <span>三五成群學網球</span>
+      </div>
+      <div class="top-actions">
+        <label style="font-size:0.82rem; color:var(--muted);">身分：</label>
+        <select id="member-select" class="member-select"></select>
+        <button id="btn-lock" class="btn btn-outline btn-sm">上鎖</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="cover-wrap">
+      <div id="cover-stage" class="cover-stage"></div>
+      <div class="cover-bar">
+        <span id="cover-status">固定封面 · 僅慧慧可更改全頁內容</span>
+      </div>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="sessions">課堂總覽</button>
+      <button class="tab-btn" data-tab="calendar">行事曆預覽</button>
+      <button class="tab-btn" data-tab="bookings">Book 場管理</button>
+    </nav>
+
+    <section id="tab-sessions">
+      <div class="card">
+        <h2>本會宗旨</h2>
+        <div class="motto-grid">
+          <div class="motto-item">1. 認真學網球</div>
+          <div class="motto-item">2. 虛心學網球</div>
+          <div class="motto-item">3. 不準批評球技</div>
+          <div class="motto-item">4. 不準遲到</div>
+          <div class="motto-item">5. 不準自吹自擂</div>
+          <div class="motto-item">6. 不準賭博</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="toolbar">
+          <div class="filters">
+            <button class="filter-chip active" data-filter="all">全部</button>
+            <button class="filter-chip" data-filter="lesson">網球堂</button>
+            <button class="filter-chip" data-filter="practice">自己練習</button>
+          </div>
+          <button id="btn-add-session" class="btn btn-primary btn-sm">＋ 新增課堂／練習</button>
+        </div>
+        <div id="sessions-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-calendar" class="hidden">
+      <div class="card">
+        <div class="toolbar">
+          <h2 style="margin:0;">行事曆預覽（課堂＋Book 場）</h2>
+          <button id="btn-export-all-ics" class="btn btn-primary btn-sm">下載全部 .ics</button>
+        </div>
+        <div id="calendar-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-bookings" class="hidden">
+      <div class="card">
+        <div class="toolbar">
+          <h2 style="margin:0;">Book 場管理</h2>
+          <button id="btn-add-booking" class="btn btn-primary btn-sm">＋ 新增 Book 場</button>
+        </div>
+        <div id="bookings-list"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 課堂／練習 Modal -->
+<div id="session-modal" class="modal-backdrop hidden">
+  <div class="modal">
+    <h3 id="session-modal-title">新增課堂／練習</h3>
+    <form id="session-form">
+      <input type="hidden" id="s-id" />
+      <div class="row-2">
+        <div class="field">
+          <label for="s-creator">新增成員（必填）</label>
+          <select id="s-creator" class="select" required></select>
+        </div>
+        <div class="field">
+          <label for="s-type">類型</label>
+          <select id="s-type" class="select">
+            <option value="lesson">網球堂</option>
+            <option value="practice">自己練習</option>
+          </select>
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label for="s-date">日期</label>
+          <input id="s-date" class="input" type="date" required />
+        </div>
+        <div class="field">
+          <label for="s-slot">時間（一小時一節）</label>
+          <select id="s-slot" class="select" required></select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="s-max">限定人數（0 或留空＝不限）</label>
+        <input id="s-max" class="input" type="number" min="0" max="30" step="1" placeholder="例如：6" />
+      </div>
+      <div class="field">
+        <label for="s-location">地點</label>
+        <input id="s-location" class="input" type="text" placeholder="輸入地點" required />
+        <div class="quick-loc">
+          <button type="button" class="btn-pill" data-fill-target="s-location" data-fill-value="牽晴間">牽晴間</button>
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label for="s-court-fee">場錢 HK$</label>
+          <input id="s-court-fee" class="input" type="number" min="0" step="1" placeholder="例如：120" />
+        </div>
+        <div class="field">
+          <label for="s-coach-fee">教練錢 HK$</label>
+          <input id="s-coach-fee" class="input" type="number" min="0" step="1" placeholder="例如：600" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="s-note">備註（選填）</label>
+        <textarea id="s-note" class="textarea" placeholder="場地編號、帶波等"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="session-modal">取消</button>
+        <button type="submit" class="btn btn-primary">儲存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Book 場 Modal -->
+<div id="booking-modal" class="modal-backdrop hidden">
+  <div class="modal">
+    <h3 id="booking-modal-title">新增 Book 場</h3>
+    <form id="booking-form">
+      <input type="hidden" id="b-id" />
+      <div class="row-2">
+        <div class="field">
+          <label for="b-date">日期</label>
+          <input id="b-date" class="input" type="date" required />
+        </div>
+        <div class="field">
+          <label for="b-slot">時間（一小時一節）</label>
+          <select id="b-slot" class="select" required></select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="b-location">地點</label>
+        <input id="b-location" class="input" type="text" placeholder="輸入地點" required />
+        <div class="quick-loc">
+          <button type="button" class="btn-pill" data-fill-target="b-location" data-fill-value="牽晴間">牽晴間</button>
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label for="b-court">場號（選填）</label>
+          <input id="b-court" class="input" type="text" placeholder="例如：1 號場" />
+        </div>
+        <div class="field">
+          <label for="b-owner">負責人</label>
+          <select id="b-owner" class="select"></select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="b-fee">場租總額 HK$（選填）</label>
+        <input id="b-fee" class="input" type="number" min="0" step="1" placeholder="例如：120" />
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="booking-modal">取消</button>
+        <button type="submit" class="btn btn-primary">儲存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 報名成功後自動彈出通知 Modal -->
+<div id="notify-modal" class="modal-backdrop hidden">
+  <div class="modal">
+    <h3 id="notify-title">報名成功！立即發出通知</h3>
+    <p id="notify-summary" style="font-size:0.88rem; color:var(--muted); white-space:pre-line; background:var(--surface-2); padding:12px; border-radius:10px;"></p>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;">
+      <a id="notify-gcal" class="btn btn-primary btn-sm" href="#" target="_blank" rel="noopener">加入 Google Calendar</a>
+      <a id="notify-wa" class="btn btn-outline btn-sm" href="#" target="_blank" rel="noopener">發出 WhatsApp 通知</a>
+      <button id="notify-ics" type="button" class="btn btn-outline btn-sm">下載 .ics</button>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" data-close-modal="notify-modal">完成</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'group_tennis_v15';
+  const PASSCODE = '828828';
+  const SUPER_ADMIN = '慧慧';
+  const MEMBERS = ['慧慧', '呀麟', '揚仔', 'Izzy', '肥傑', '鄧永傑'];
+
+  const TIME_SLOTS = [];
+  for (let h = 7; h <= 21; h++) {
+    const start = String(h).padStart(2, '0') + ':00';
+    const end = String(h + 1).padStart(2, '0') + ':00';
+    TIME_SLOTS.push(`${start} - ${end}`);
+  }
+
+  const DEFAULT_COVER_SVG = `
+    <svg viewBox="0 0 1200 500" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <linearGradient id="courtBg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#2e7d32"/>
+          <stop offset="100%" stop-color="#4e9a51"/>
+        </linearGradient>
+      </defs>
+      <rect width="1200" height="500" fill="url(#courtBg)"/>
+      <rect x="80" y="55" width="1040" height="390" fill="none" stroke="#ffffff" stroke-width="6" opacity="0.9"/>
+      <line x1="80" y1="115" x2="1120" y2="115" stroke="#ffffff" stroke-width="4" opacity="0.8"/>
+      <line x1="80" y1="385" x2="1120" y2="385" stroke="#ffffff" stroke-width="4" opacity="0.8"/>
+      <line x1="600" y1="55" x2="600" y2="445" stroke="#ffffff" stroke-width="6" opacity="0.9"/>
+      <line x1="340" y1="115" x2="340" y2="385" stroke="#ffffff" stroke-width="4" opacity="0.8"/>
+      <line x1="860" y1="115" x2="860" y2="385" stroke="#ffffff" stroke-width="4" opacity="0.8"/>
+      <line x1="340" y1="250" x2="860" y2="250" stroke="#ffffff" stroke-width="4" opacity="0.8"/>
+      <circle cx="980" cy="145" r="24" fill="#c7e628" stroke="#1f5a22" stroke-width="3"/>
+      <path d="M960 137C971 141 976 153 975 168" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </svg>`;
+
+  const defaultState = () => ({
+    currentMember: SUPER_ADMIN,
+    sessions: [
+      {
+        id: 's-demo-1',
+        creator: SUPER_ADMIN,
+        type: 'lesson',
+        date: '2026-12-29',
+        slot: '20:00 - 21:00',
+        location: '牽晴間',
+        maxAttendees: 6,
+        courtFee: 120,
+        coachFee: 600,
+        note: '記得帶水同球拍',
+        attendees: [SUPER_ADMIN, '呀麟', '揚仔']
+      }
+    ],
+    bookings: [
+      {
+        id: 'b-demo-1',
+        creator: SUPER_ADMIN,
+        date: '2026-12-30',
+        slot: '19:00 - 20:00',
+        location: '牽晴間',
+        court: '1 號場',
+        owner: SUPER_ADMIN,
+        fee: 120,
+        attendees: [SUPER_ADMIN, '呀麟']
+      }
+    ]
+  });
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('group_tennis_v14');
+      if (!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      return {
+        currentMember: MEMBERS.includes(parsed.currentMember) ? parsed.currentMember : SUPER_ADMIN,
+        sessions: Array.isArray(parsed.sessions) ? parsed.sessions.map(s => ({
+          ...s,
+          creator: MEMBERS.includes(s.creator) ? s.creator : SUPER_ADMIN
+        })) : [],
+        bookings: Array.isArray(parsed.bookings) ? parsed.bookings.map(b => ({
+          ...b,
+          creator: MEMBERS.includes(b.creator) ? b.creator : (MEMBERS.includes(b.owner) ? b.owner : SUPER_ADMIN),
+          attendees: Array.isArray(b.attendees) ? b.attendees : []
+        })) : []
+      };
+    } catch (_) {
+      return defaultState();
+    }
+  }
+
+  let state = loadState();
+  let activeTab = 'sessions';
+  let activeFilter = 'all';
+  let lastNotifySession = null;
+
+  function isSuperAdmin() {
+    return state.currentMember === SUPER_ADMIN;
+  }
+
+  function canEditSession(s) {
+    return isSuperAdmin() || s.creator === state.currentMember;
+  }
+
+  function canEditBooking(b) {
+    const creator = b.creator || b.owner || SUPER_ADMIN;
+    return isSuperAdmin() || creator === state.currentMember;
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {
+      showToast('儲存空間已滿，請清理部分資料');
+    }
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.add('hidden'), 2400);
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function calcFees(s) {
+    const court = Number(s.courtFee || 0);
+    const coach = Number(s.coachFee || 0);
+    const total = court + coach;
+    const count = (s.attendees || []).length;
+    const perPerson = count > 0 && total > 0 ? Math.ceil(total / count) : 0;
+    return { court, coach, total, count, perPerson };
+  }
+
+  function calcBookingFee(b) {
+    const fee = Number(b.fee || 0);
+    const attendees = Array.isArray(b.attendees) ? b.attendees : [];
+    const count = attendees.length;
+    const perPerson = fee > 0 && count > 0 ? Math.ceil(fee / count) : 0;
+    return { fee, count, perPerson, attendees };
+  }
+
+  function populateSelects() {
+    const memberSel = document.getElementById('member-select');
+    memberSel.innerHTML = MEMBERS.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+    memberSel.value = state.currentMember;
+
+    const creatorSel = document.getElementById('s-creator');
+    creatorSel.innerHTML = MEMBERS.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+
+    const ownerSel = document.getElementById('b-owner');
+    ownerSel.innerHTML = MEMBERS.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+
+    const slotOpts = TIME_SLOTS.map(t => `<option value="${t}">${t}</option>`).join('');
+    document.getElementById('s-slot').innerHTML = slotOpts;
+    document.getElementById('b-slot').innerHTML = slotOpts;
+  }
+
+  function renderCover() {
+    document.getElementById('cover-stage').innerHTML = DEFAULT_COVER_SVG;
+    document.getElementById('cover-status').textContent = isSuperAdmin()
+      ? '管理員身分：慧慧（可更改全頁所有內容）'
+      : `目前身分：${state.currentMember}（僅可修改自己新增的記錄及參加）`;
+  }
+
+  function parseSlotToGoogleDates(dateStr, slotStr) {
+    const [start, end] = String(slotStr || '09:00 - 10:00').split(' - ');
+    const d = dateStr.replace(/-/g, '');
+    const s = (start || '09:00').replace(':', '') + '00';
+    const e = (end || '10:00').replace(':', '') + '00';
+    return { start: `${d}T${s}`, end: `${d}T${e}` };
+  }
+
+  function buildGoogleCalUrl(title, dateStr, slotStr, location, details) {
+    const { start, end } = parseSlotToGoogleDates(dateStr, slotStr);
+    const params = new URLSearchParams({
+      action: 'TEMPLATE',
+      text: title,
+      dates: `${start}/${end}`,
+      location: location || '',
+      details: details || ''
+    });
+    return `https://calendar.google.com/calendar/render?${params.toString()}`;
+  }
+
+  function downloadIcs(events, filename) {
+    const lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//三五成群學網球//HK//ZH',
+      'CALSCALE:GREGORIAN'
+    ];
+    events.forEach(ev => {
+      const { start, end } = parseSlotToGoogleDates(ev.date, ev.slot);
+      lines.push(
+        'BEGIN:VEVENT',
+        `UID:${ev.id}@group-tennis-hk`,
+        `SUMMARY:${ev.title}`,
+        `DTSTART:${start}`,
+        `DTEND:${end}`,
+        `LOCATION:${ev.location || ''}`,
+        `DESCRIPTION:${(ev.details || '').replace(/\n/g, '\\n')}`,
+        'END:VEVENT'
+      );
+    });
+    lines.push('END:VCALENDAR');
+    const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function buildSessionNotifyText(s, actionLabel) {
+    const label = s.type === 'lesson' ? '網球堂' : '自己練習';
+    const { court, coach, total, count, perPerson } = calcFees(s);
+    const capText = Number(s.maxAttendees) > 0 ? `${count} / ${s.maxAttendees} 人` : `${count} 人（不限）`;
+    const lines = [
+      `【三五成群學網球】${actionLabel || ''}`,
+      `${label}（建立者：${s.creator || SUPER_ADMIN}）`,
+      `日期：${s.date}`,
+      `時間：${s.slot}`,
+      `地點：${s.location}`,
+      `參加人數：${capText}`,
+      `名單：${(s.attendees || []).join('、') || '暫無'}`
+    ];
+    if (total > 0) {
+      lines.push(`費用：場錢 HK$${court} + 教練錢 HK$${coach} = 總共 HK$${total}`);
+      lines.push(`人均收費：約 HK$${perPerson} / 人`);
+    }
+    if (s.note) lines.push(`備註：${s.note}`);
+    return lines.join('\n');
+  }
+
+  function openNotifyModal(s, actionLabel) {
+    lastNotifySession = s;
+    const text = buildSessionNotifyText(s, actionLabel);
+    const label = s.type === 'lesson' ? '網球堂' : '自己練習';
+    document.getElementById('notify-title').textContent = `${state.currentMember} ${actionLabel}！`;
+    document.getElementById('notify-summary').textContent = text;
+    document.getElementById('notify-gcal').href = buildGoogleCalUrl(`三五成群：${label}`, s.date, s.slot, s.location, text);
+    document.getElementById('notify-wa').href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+    openModal('notify-modal');
+  }
+
+  function renderSessions() {
+    const wrap = document.getElementById('sessions-list');
+    const list = state.sessions
+      .filter(s => activeFilter === 'all' || s.type === activeFilter)
+      .sort((a, b) => (a.date + a.slot).localeCompare(b.date + b.slot));
+
+    if (!list.length) {
+      wrap.innerHTML = `<p style="color:var(--muted); margin:8px 0;">暫時未有記錄。</p>`;
+      return;
+    }
+
+    wrap.innerHTML = list.map(s => {
+      const label = s.type === 'lesson' ? '網球堂' : '自己練習';
+      const badgeCls = s.type === 'lesson' ? 'badge-lesson' : 'badge-practice';
+      const attendees = s.attendees || [];
+      const joined = attendees.includes(state.currentMember);
+      const max = Number(s.maxAttendees || 0);
+      const isFull = max > 0 && attendees.length >= max;
+      const capText = max > 0 ? `${attendees.length} / ${max} 人` : `${attendees.length} 人`;
+      const { court, coach, total, perPerson } = calcFees(s);
+      const waText = buildSessionNotifyText(s, '最新通知');
+      const gcalUrl = buildGoogleCalUrl(`三五成群：${label}`, s.date, s.slot, s.location, waText);
+      const editable = canEditSession(s);
+
+      let joinBtn = '';
+      if (joined) {
+        joinBtn = `<button class="btn btn-sm btn-outline" data-toggle-attend="${escapeHtml(s.id)}">取消參加</button>`;
+      } else if (isFull) {
+        joinBtn = `<button class="btn btn-sm btn-outline" disabled>已滿額</button>`;
+      } else {
+        joinBtn = `<button class="btn btn-sm btn-primary" data-toggle-attend="${escapeHtml(s.id)}">參加</button>`;
+      }
+
+      return `
+        <div class="item-card">
+          <div class="item-head">
+            <div>
+              <span class="badge ${badgeCls}">${label}</span>
+              <span class="badge badge-owner" style="margin-left:4px;">建立：${escapeHtml(s.creator || SUPER_ADMIN)}</span>
+              ${isFull ? `<span class="badge badge-full" style="margin-left:4px;">已滿額</span>` : ''}
+              <strong style="margin-left:6px; font-size:0.9rem;">${escapeHtml(s.date)} · ${escapeHtml(s.slot)}</strong>
+            </div>
+            ${joinBtn}
+          </div>
+          <div class="item-meta">
+            地點：<strong>${escapeHtml(s.location)}</strong> ｜ 人數：<strong>${capText}</strong>
+            ${s.note ? `<br/>備註：${escapeHtml(s.note)}` : ''}
+          </div>
+          ${total > 0 ? `
+            <div class="fee-box">
+              <span>場錢：HK$${court}</span>
+              <span>教練錢：HK$${coach}</span>
+              <span>總額：HK$${total}</span>
+              <span class="fee-highlight">人均：${perPerson > 0 ? `HK$${perPerson} / 人` : '未有人報名'}</span>
+            </div>` : ''}
+          <div class="attendees">
+            ${attendees.map(m => `<span class="attendee-tag ${m === state.currentMember ? 'me' : ''}">${escapeHtml(m)}</span>`).join('') || '<span style="font-size:0.82rem;color:var(--muted);">暫無人報名</span>'}
+          </div>
+          <div class="item-actions">
+            <a class="btn btn-outline btn-sm" href="${gcalUrl}" target="_blank" rel="noopener">Google Calendar</a>
+            <button class="btn btn-outline btn-sm" data-ics-session="${escapeHtml(s.id)}">.ics</button>
+            <a class="btn btn-outline btn-sm" href="https://wa.me/?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener">WhatsApp 提醒</a>
+            ${editable ? `<button class="btn btn-outline btn-sm" data-edit-session="${escapeHtml(s.id)}">編輯</button>` : ''}
+            ${editable ? `<button class="btn btn-danger btn-sm" data-del-session="${escapeHtml(s.id)}">刪除</button>` : ''}
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function renderBookings() {
+    const wrap = document.getElementById('bookings-list');
+    const list = [...state.bookings].sort((a, b) => (a.date + a.slot).localeCompare(b.date + b.slot));
+
+    if (!list.length) {
+      wrap.innerHTML = `<p style="color:var(--muted); margin:8px 0;">暫時未有 Book 場記錄。</p>`;
+      return;
+    }
+
+    wrap.innerHTML = list.map(b => {
+      const creator = b.creator || b.owner || SUPER_ADMIN;
+      const editable = canEditBooking(b);
+      const { fee, count, perPerson, attendees } = calcBookingFee(b);
+      const joined = attendees.includes(state.currentMember);
+      const feeText = fee > 0 ? `HK$${fee}` : '未填';
+      const splitText = fee > 0
+        ? (count > 0 ? `人均：HK$${perPerson} / 人（${count} 人）` : '未有人參加')
+        : '免收／未填';
+      const extra = `建立：${creator}｜場號：${b.court || '未填'}｜負責人：${b.owner}｜場租：${feeText}｜${splitText}｜名單：${attendees.join('、') || '暫無'}`;
+      const waText = `【三五成群學網球】Book 場提醒\n日期：${b.date}\n時間：${b.slot}\n地點：${b.location}\n${extra}`;
+      const gcalUrl = buildGoogleCalUrl(`三五成群 Book 場`, b.date, b.slot, b.location, extra);
+
+      return `
+        <div class="item-card">
+          <div class="item-head">
+            <div>
+              <span class="badge badge-book">Book 場</span>
+              <span class="badge badge-owner" style="margin-left:4px;">建立：${escapeHtml(creator)}</span>
+              <strong style="margin-left:6px; font-size:0.9rem;">${escapeHtml(b.date)} · ${escapeHtml(b.slot)}</strong>
+            </div>
+            <button class="btn btn-sm ${joined ? 'btn-outline' : 'btn-primary'}" data-toggle-booking="${escapeHtml(b.id)}">
+              ${joined ? '取消參加' : '參加'}
+            </button>
+          </div>
+          <div class="item-meta">
+            地點：<strong>${escapeHtml(b.location)}</strong>${b.court ? `（${escapeHtml(b.court)}）` : ''}<br/>
+            負責人：${escapeHtml(b.owner)} ｜ 場租：${escapeHtml(feeText)}
+          </div>
+          ${fee > 0 ? `
+            <div class="fee-box">
+              <span>場租總額：HK$${fee}</span>
+              <span>參加人數：${count} 人</span>
+              <span class="fee-highlight">${escapeHtml(splitText)}</span>
+            </div>` : ''}
+          <div class="attendees">
+            ${attendees.map(m => `<span class="attendee-tag ${m === state.currentMember ? 'me' : ''}">${escapeHtml(m)}</span>`).join('') || '<span style="font-size:0.82rem;color:var(--muted);">暫無人參加</span>'}
+          </div>
+          <div class="item-actions">
+            <a class="btn btn-outline btn-sm" href="${gcalUrl}" target="_blank" rel="noopener">Google Calendar</a>
+            <button class="btn btn-outline btn-sm" data-ics-booking="${escapeHtml(b.id)}">.ics</button>
+            <a class="btn btn-outline btn-sm" href="https://wa.me/?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener">WhatsApp 提醒</a>
+            ${editable ? `<button class="btn btn-outline btn-sm" data-edit-booking="${escapeHtml(b.id)}">編輯</button>` : ''}
+            ${editable ? `<button class="btn btn-danger btn-sm" data-del-booking="${escapeHtml(b.id)}">刪除</button>` : ''}
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function renderCalendar() {
+    const wrap = document.getElementById('calendar-list');
+    const items = [
+      ...state.sessions.map(s => ({
+        id: s.id,
+        kind: s.type === 'lesson' ? '網球堂' : '自己練習',
+        badge: s.type === 'lesson' ? 'badge-lesson' : 'badge-practice',
+        date: s.date,
+        slot: s.slot,
+        location: s.location,
+        details: `建立：${s.creator || SUPER_ADMIN}${s.note ? `｜${s.note}` : ''}`
+      })),
+      ...state.bookings.map(b => ({
+        id: b.id,
+        kind: 'Book 場',
+        badge: 'badge-book',
+        date: b.date,
+        slot: b.slot,
+        location: b.location,
+        details: `建立：${b.creator || b.owner || SUPER_ADMIN}｜場號：${b.court || '未填'}｜負責人：${b.owner}`
+      }))
+    ].sort((a, b) => (a.date + a.slot).localeCompare(b.date + b.slot));
+
+    if (!items.length) {
+      wrap.innerHTML = `<p style="color:var(--muted); margin:8px 0;">未有任何排程。</p>`;
+      return;
+    }
+
+    wrap.innerHTML = items.map(ev => `
+      <div class="item-card">
+        <div class="item-head">
+          <div>
+            <span class="badge ${ev.badge}">${ev.kind}</span>
+            <strong style="margin-left:6px; font-size:0.9rem;">${escapeHtml(ev.date)} · ${escapeHtml(ev.slot)}</strong>
+          </div>
+          <span style="font-size:0.84rem; color:var(--muted);">${escapeHtml(ev.location)}</span>
+        </div>
+        ${ev.details ? `<div class="item-meta" style="margin-bottom:0;">${escapeHtml(ev.details)}</div>` : ''}
+      </div>`).join('');
+  }
+
+  function renderAll() {
+    populateSelects();
+    renderCover();
+    renderSessions();
+    renderCalendar();
+    renderBookings();
+  }
+
+  function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+  function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+  function unlock(raw) {
+    const val = String(raw || '').trim();
+    const err = document.getElementById('lock-error');
+    if (val !== PASSCODE) {
+      err.textContent = '密碼不正確，請再試一次。';
+      return;
+    }
+    err.textContent = '';
+    const lockEl = document.getElementById('lock-screen');
+    lockEl.classList.add('hidden');
+    lockEl.style.display = 'none';
+    document.getElementById('app-shell').classList.remove('hidden');
+    renderAll();
+  }
+
+  function lock() {
+    const lockEl = document.getElementById('lock-screen');
+    lockEl.classList.remove('hidden');
+    lockEl.style.display = 'flex';
+    document.getElementById('app-shell').classList.add('hidden');
+    document.getElementById('lock-password').value = '';
+    document.getElementById('lock-error').textContent = '';
+  }
+
+  document.getElementById('lock-form').addEventListener('submit', e => {
+    e.preventDefault();
+    unlock(document.getElementById('lock-password').value);
+  });
+
+  document.getElementById('btn-lock').addEventListener('click', lock);
+
+  document.getElementById('member-select').addEventListener('change', e => {
+    state.currentMember = e.target.value;
+    saveState();
+    renderAll();
+    showToast(`已切換身分為 ${state.currentMember}`);
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeTab = btn.dataset.tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+      ['sessions', 'calendar', 'bookings'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== activeTab);
+      });
+      renderAll();
+    });
+  });
+
+  document.querySelectorAll('.filter-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      activeFilter = chip.dataset.filter;
+      document.querySelectorAll('.filter-chip').forEach(c => c.classList.toggle('active', c === chip));
+      renderSessions();
+    });
+  });
+
+  document.querySelectorAll('[data-close-modal]').forEach(btn => {
+    btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+  });
+
+  document.querySelectorAll('[data-fill-target]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.dataset.fillTarget);
+      if (target) {
+        target.value = btn.dataset.fillValue;
+        target.focus();
+      }
+    });
+  });
+
+  document.getElementById('notify-ics').addEventListener('click', () => {
+    if (!lastNotifySession) return;
+    const s = lastNotifySession;
+    downloadIcs([{
+      id: s.id, title: `三五成群：${s.type === 'lesson' ? '網球堂' : '自己練習'}`,
+      date: s.date, slot: s.slot, location: s.location, details: buildSessionNotifyText(s, '行事曆提醒')
+    }], `${s.date}_tennis.ics`);
+  });
+
+  document.getElementById('btn-add-session').addEventListener('click', () => {
+    populateSelects();
+    document.getElementById('session-modal-title').textContent = '新增課堂／練習';
+    document.getElementById('s-id').value = '';
+    document.getElementById('s-creator').value = state.currentMember;
+    document.getElementById('s-type').value = 'lesson';
+    document.getElementById('s-max').value = '6';
+    document.getElementById('s-date').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('s-slot').value = '20:00 - 21:00';
+    document.getElementById('s-location').value = '';
+    document.getElementById('s-court-fee').value = '';
+    document.getElementById('s-coach-fee').value = '';
+    document.getElementById('s-note').value = '';
+    openModal('session-modal');
+  });
+
+  document.getElementById('session-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const id = document.getElementById('s-id').value;
+    const creator = document.getElementById('s-creator').value;
+    if (!MEMBERS.includes(creator)) {
+      showToast('必須選擇新增成員');
+      return;
+    }
+    const payload = {
+      id: id || `s-${Date.now()}`,
+      creator,
+      type: document.getElementById('s-type').value,
+      maxAttendees: Number(document.getElementById('s-max').value || 0),
+      date: document.getElementById('s-date').value,
+      slot: document.getElementById('s-slot').value,
+      location: document.getElementById('s-location').value.trim(),
+      courtFee: Number(document.getElementById('s-court-fee').value || 0),
+      coachFee: Number(document.getElementById('s-coach-fee').value || 0),
+      note: document.getElementById('s-note').value.trim()
+    };
+    if (id) {
+      const idx = state.sessions.findIndex(x => x.id === id);
+      if (idx > -1) {
+        if (!canEditSession(state.sessions[idx])) return showToast('只有建立者或慧慧可以修改');
+        state.sessions[idx] = { ...state.sessions[idx], ...payload };
+      }
+    } else {
+      const attendees = [creator];
+      if (!attendees.includes(state.currentMember)) attendees.push(state.currentMember);
+      state.sessions.push({ ...payload, attendees });
+    }
+    saveState();
+    closeModal('session-modal');
+    renderAll();
+    showToast('已儲存課堂／練習');
+  });
+
+  document.getElementById('btn-add-booking').addEventListener('click', () => {
+    populateSelects();
+    document.getElementById('booking-modal-title').textContent = '新增 Book 場';
+    document.getElementById('b-id').value = '';
+    document.getElementById('b-date').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('b-slot').value = '19:00 - 20:00';
+    document.getElementById('b-location').value = '';
+    document.getElementById('b-court').value = '';
+    document.getElementById('b-owner').value = state.currentMember;
+    document.getElementById('b-fee').value = '';
+    openModal('booking-modal');
+  });
+
+  document.getElementById('booking-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const id = document.getElementById('b-id').value;
+    const existing = id ? state.bookings.find(x => x.id === id) : null;
+    if (existing && !canEditBooking(existing)) {
+      return showToast('只有建立者或慧慧可以更改 Book 場');
+    }
+    const payload = {
+      id: id || `b-${Date.now()}`,
+      creator: existing ? (existing.creator || existing.owner || state.currentMember) : state.currentMember,
+      date: document.getElementById('b-date').value,
+      slot: document.getElementById('b-slot').value,
+      location: document.getElementById('b-location').value.trim(),
+      court: document.getElementById('b-court').value.trim(),
+      owner: document.getElementById('b-owner').value,
+      fee: Number(document.getElementById('b-fee').value || 0),
+      attendees: existing
+        ? (Array.isArray(existing.attendees) ? existing.attendees : [])
+        : [state.currentMember]
+    };
+    if (existing) {
+      const idx = state.bookings.findIndex(x => x.id === id);
+      if (idx > -1) state.bookings[idx] = payload;
+    } else {
+      state.bookings.push(payload);
+    }
+    saveState();
+    closeModal('booking-modal');
+    renderAll();
+    showToast('已儲存 Book 場記錄');
+  });
+
+  document.getElementById('btn-export-all-ics').addEventListener('click', () => {
+    const events = [
+      ...state.sessions.map(s => ({
+        id: s.id, title: `三五成群：${s.type === 'lesson' ? '網球堂' : '自己練習'}`,
+        date: s.date, slot: s.slot, location: s.location, details: buildSessionNotifyText(s, '')
+      })),
+      ...state.bookings.map(b => ({
+        id: b.id, title: `三五成群：Book 場`,
+        date: b.date, slot: b.slot, location: b.location, details: `場號：${b.court || '未填'}｜負責人：${b.owner}`
+      }))
+    ];
+    if (!events.length) return showToast('未有可匯出的排程');
+    downloadIcs(events, 'group_tennis_all.ics');
+  });
+
+  document.body.addEventListener('click', e => {
+    const attendId = e.target.getAttribute('data-toggle-attend');
+    if (attendId) {
+      const s = state.sessions.find(x => x.id === attendId);
+      if (!s) return;
+      s.attendees = s.attendees || [];
+      const joined = s.attendees.includes(state.currentMember);
+      if (joined) {
+        s.attendees = s.attendees.filter(m => m !== state.currentMember);
+        saveState(); renderSessions();
+        openNotifyModal(s, '已取消參加');
+      } else {
+        const max = Number(s.maxAttendees || 0);
+        if (max > 0 && s.attendees.length >= max) {
+          showToast('名額已滿，未能參加');
+          return;
+        }
+        s.attendees.push(state.currentMember);
+        saveState(); renderSessions();
+        openNotifyModal(s, '已成功參加');
+      }
+      return;
+    }
+
+    const toggleBookingId = e.target.getAttribute('data-toggle-booking');
+    if (toggleBookingId) {
+      const b = state.bookings.find(x => x.id === toggleBookingId);
+      if (!b) return;
+      b.attendees = Array.isArray(b.attendees) ? b.attendees : [];
+      if (b.attendees.includes(state.currentMember)) {
+        b.attendees = b.attendees.filter(m => m !== state.currentMember);
+        showToast('已取消參加 Book 場');
+      } else {
+        b.attendees.push(state.currentMember);
+        showToast('已加入 Book 場拆帳名單');
+      }
+      saveState();
+      renderBookings();
+      return;
+    }
+
+    const editS = e.target.getAttribute('data-edit-session');
+    if (editS) {
+      const s = state.sessions.find(x => x.id === editS);
+      if (!s) return;
+      if (!canEditSession(s)) return showToast('只有建立者或慧慧可以修改');
+      populateSelects();
+      document.getElementById('session-modal-title').textContent = '編輯課堂／練習';
+      document.getElementById('s-id').value = s.id;
+      document.getElementById('s-creator').value = s.creator || SUPER_ADMIN;
+      document.getElementById('s-type').value = s.type;
+      document.getElementById('s-max').value = s.maxAttendees || '';
+      document.getElementById('s-date').value = s.date;
+      document.getElementById('s-slot').value = s.slot;
+      document.getElementById('s-location').value = s.location;
+      document.getElementById('s-court-fee').value = s.courtFee || '';
+      document.getElementById('s-coach-fee').value = s.coachFee || '';
+      document.getElementById('s-note').value = s.note || '';
+      openModal('session-modal'); return;
+    }
+
+    const delS = e.target.getAttribute('data-del-session');
+    if (delS) {
+      const s = state.sessions.find(x => x.id === delS);
+      if (!s) return;
+      if (!canEditSession(s)) return showToast('只有建立者或慧慧可以刪除');
+      state.sessions = state.sessions.filter(x => x.id !== delS);
+      saveState(); renderAll(); showToast('已刪除記錄'); return;
+    }
+
+    const icsS = e.target.getAttribute('data-ics-session');
+    if (icsS) {
+      const s = state.sessions.find(x => x.id === icsS);
+      if (!s) return;
+      downloadIcs([{
+        id: s.id, title: `三五成群：${s.type === 'lesson' ? '網球堂' : '自己練習'}`,
+        date: s.date, slot: s.slot, location: s.location, details: buildSessionNotifyText(s, '')
+      }], `${s.date}_tennis.ics`);
+      return;
+    }
+
+    const editB = e.target.getAttribute('data-edit-booking');
+    if (editB) {
+      const b = state.bookings.find(x => x.id === editB);
+      if (!b) return;
+      if (!canEditBooking(b)) return showToast('只有建立者或慧慧可以修改 Book 場');
+      populateSelects();
+      document.getElementById('booking-modal-title').textContent = '編輯 Book 場';
+      document.getElementById('b-id').value = b.id;
+      document.getElementById('b-date').value = b.date;
+      document.getElementById('b-slot').value = b.slot;
+      document.getElementById('b-location').value = b.location;
+      document.getElementById('b-court').value = b.court || '';
+      document.getElementById('b-owner').value = b.owner || SUPER_ADMIN;
+      document.getElementById('b-fee').value = b.fee || '';
+      openModal('booking-modal'); return;
+    }
+
+    const delB = e.target.getAttribute('data-del-booking');
+    if (delB) {
+      const b = state.bookings.find(x => x.id === delB);
+      if (!b) return;
+      if (!canEditBooking(b)) return showToast('只有建立者或慧慧可以刪除 Book 場');
+      state.bookings = state.bookings.filter(x => x.id !== delB);
+      saveState(); renderAll(); showToast('已刪除 Book 場記錄'); return;
+    }
+
+    const icsB = e.target.getAttribute('data-ics-booking');
+    if (icsB) {
+      const b = state.bookings.find(x => x.id === icsB);
+      if (!b) return;
+      downloadIcs([{
+        id: b.id, title: '三五成群：Book 場',
+        date: b.date, slot: b.slot, location: b.location, details: `場號：${b.court || '未填'}｜負責人：${b.owner}`
+      }], `${b.date}_booking.ics`);
+    }
+  });
+})();
+</script>
+</body>
+</html>
