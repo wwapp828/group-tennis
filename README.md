@@ -500,17 +500,15 @@
 (() => {
   'use strict';
 
-  // 填入你的 Supabase Project URL 與 anon public key
-  const SUPABASE_URL = 'https://YOUR_PROJECT_REF.supabase.co';
-  const SUPABASE_ANON_KEY = 'sb_publishable_NgMWy1vfxz32_kpoyXtdeg_JZBOw0Ff
-';
+  const SUPABASE_URL = 'https://vpbzsbyqdzszaeilruvn.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_NgMWy1vfxz32_kpoyXtdeg_JZBOw0Ff';
   const STATE_ROW_ID = 'group_tennis';
 
   const STORAGE_KEY = 'group_tennis_v18_supabase';
   const LOGIN_PASSCODE = '17b';
   const ADMIN_PASSCODE = '828828';
   const ADMIN_NAME = '慧慧';
-  const MEMBERS = ['慧慧', '呀麟', '揚仔', 'Izzy', '肥傑', '鄧永傑', '為為'];
+  const MEMBERS = ['慧慧', '呀麟', '揚仔', 'Izzy', '肥傑', '鄧永傑'];
   const FIXED_COVER_URL = 'https://raw.githubusercontent.com/wwapp828/Tennis-main-page/refs/heads/main/B060B58E-6D0C-4FAB-9ECA-49531696EC32.jpeg';
 
   const TIME_SLOTS = [];
@@ -612,9 +610,14 @@
     !SUPABASE_URL.includes('YOUR_PROJECT_REF') &&
     !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE_ANON_KEY');
 
-  const sb = hasSupabaseConfig
-    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-    : null;
+  let sb = null;
+  try {
+    if (hasSupabaseConfig && typeof window.supabase.createClient === 'function') {
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
+  } catch (err) {
+    console.error('Supabase init failed:', err);
+  }
 
   function setSyncStatus(text) {
     const el = document.getElementById('sync-status');
