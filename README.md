@@ -87,6 +87,10 @@
     display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
   }
   .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1rem; }
+  .sync-pill {
+    font-size: 0.74rem; padding: 2px 8px; border-radius: 999px;
+    background: var(--surface-2); color: var(--primary-dark); border: 1px solid var(--border);
+  }
   .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .member-select {
     padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border);
@@ -274,11 +278,13 @@
           <circle cx="32" cy="37" r="7" fill="#C7E628" stroke="#1F5A22" stroke-width="2"/>
         </svg>
         <span>三五成群學網球</span>
+        <span id="sync-status" class="sync-pill">本機模式</span>
       </div>
       <div class="top-actions">
         <label style="font-size:0.82rem; color:var(--muted);">身分：</label>
         <select id="member-select" class="member-select"></select>
         <button id="btn-admin-auth" class="btn btn-outline btn-sm">慧慧解鎖修改</button>
+        <button id="btn-refresh-sync" class="btn btn-outline btn-sm">同步</button>
         <button id="btn-lock" class="btn btn-outline btn-sm">上鎖</button>
       </div>
     </div>
@@ -489,11 +495,18 @@
 
 <div id="toast" class="toast hidden"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (() => {
   'use strict';
 
-  const STORAGE_KEY = 'group_tennis_v17';
+  // 填入你的 Supabase Project URL 與 anon public key
+  const SUPABASE_URL = 'https://YOUR_PROJECT_REF.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_NgMWy1vfxz32_kpoyXtdeg_JZBOw0Ff
+';
+  const STATE_ROW_ID = 'group_tennis';
+
+  const STORAGE_KEY = 'group_tennis_v18_supabase';
   const LOGIN_PASSCODE = '17b';
   const ADMIN_PASSCODE = '828828';
   const ADMIN_NAME = '慧慧';
@@ -528,7 +541,7 @@
     </svg>`;
 
   const defaultState = () => ({
-    currentMember: '呀麟',
+    updatedAt: 0,
     sessions: [
       {
         id: 's-demo-1',
@@ -559,27 +572,168 @@
     ]
   });
 
-  function loadState() {
+  function normalizePayload(raw) {
+    const base = defaultState();
+    if (!raw || typeof raw !== 'object') return base;
+    const sessions = Array.isArray(raw.sessions) ? raw.sessions : base.sessions;
+    const bookings = Array.isArray(raw.bookings) ? raw.bookings : base.bookings;
+    return {
+      updatedAt: Number(raw.updatedAt || 0),
+      sessions,
+      bookings
+    };
+  }
+
+  function loadLocalState() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('group_tennis_v16');
-      if (!raw) return defaultState();
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('group_tennis_v17');
+      if (!raw) return { currentMember: '呀麟', ...defaultState() };
       const parsed = JSON.parse(raw);
       return {
         currentMember: MEMBERS.includes(parsed.currentMember) ? parsed.currentMember : '呀麟',
-        sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
-        bookings: Array.isArray(parsed.bookings) ? parsed.bookings : []
+        ...normalizePayload(parsed)
       };
     } catch (_) {
-      return defaultState();
+      return { currentMember: '呀麟', ...defaultState() };
     }
   }
 
-  let state = loadState();
+  let state = loadLocalState();
   let adminVerified = false;
   let pendingAdminAction = null;
   let activeTab = 'sessions';
   let activeFilter = 'all';
   let lastNotifySession = null;
+  let isApplyingRemote = false;
+  let realtimeChannel = null;
+
+  const hasSupabaseConfig =
+    typeof window.supabase !== 'undefined' &&
+    !SUPABASE_URL.includes('YOUR_PROJECT_REF') &&
+    !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE_ANON_KEY');
+
+  const sb = hasSupabaseConfig
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    : null;
+
+  function setSyncStatus(text) {
+    const el = document.getElementById('sync-status');
+    if (el) el.textContent = text;
+  }
+
+  function saveLocalOnly() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        currentMember: state.currentMember,
+        updatedAt: state.updatedAt,
+        sessions: state.sessions,
+        bookings: state.bookings
+      }));
+    } catch (_) {
+      showToast('本機儲存空間已滿');
+    }
+  }
+
+  async function saveState() {
+    state.updatedAt = Date.now();
+    saveLocalOnly();
+
+    if (!sb) {
+      setSyncStatus('本機模式');
+      return;
+    }
+
+    setSyncStatus('同步中…');
+    const payload = {
+      updatedAt: state.updatedAt,
+      sessions: state.sessions,
+      bookings: state.bookings
+    };
+    const { error } = await sb
+      .from('app_state')
+      .upsert({
+        id: STATE_ROW_ID,
+        payload,
+        updated_at: new Date(state.updatedAt).toISOString()
+      }, { onConflict: 'id' });
+
+    if (error) {
+      setSyncStatus('同步失敗');
+      showToast('雲端同步失敗，已暫存本機');
+    } else {
+      setSyncStatus('已同步');
+    }
+  }
+
+  async function fetchRemoteState(silent = false) {
+    if (!sb) {
+      setSyncStatus('未設定 Supabase');
+      return;
+    }
+    if (!silent) setSyncStatus('讀取中…');
+    const { data, error } = await sb
+      .from('app_state')
+      .select('payload, updated_at')
+      .eq('id', STATE_ROW_ID)
+      .maybeSingle();
+
+    if (error) {
+      setSyncStatus('連線異常');
+      if (!silent) showToast('未能讀取雲端資料');
+      return;
+    }
+
+    if (!data || !data.payload || !Object.keys(data.payload).length) {
+      setSyncStatus('已連線');
+      await saveState();
+      return;
+    }
+
+    const remote = normalizePayload(data.payload);
+    const remoteTs = remote.updatedAt || Date.parse(data.updated_at || '') || 0;
+    if (remoteTs >= (state.updatedAt || 0) || !state.updatedAt) {
+      isApplyingRemote = true;
+      state.sessions = remote.sessions;
+      state.bookings = remote.bookings;
+      state.updatedAt = remoteTs;
+      saveLocalOnly();
+      renderAll();
+      isApplyingRemote = false;
+      if (!silent) showToast('已同步最新雲端資料');
+    }
+    setSyncStatus('已同步');
+  }
+
+  function startRealtimeSync() {
+    if (!sb || realtimeChannel) return;
+    realtimeChannel = sb
+      .channel('group-tennis-realtime')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'app_state', filter: `id=eq.${STATE_ROW_ID}` },
+        payload => {
+          if (isApplyingRemote) return;
+          const row = payload.new;
+          if (!row || !row.payload) return;
+          const remote = normalizePayload(row.payload);
+          const remoteTs = remote.updatedAt || Date.parse(row.updated_at || '') || 0;
+          if (remoteTs > (state.updatedAt || 0)) {
+            isApplyingRemote = true;
+            state.sessions = remote.sessions;
+            state.bookings = remote.bookings;
+            state.updatedAt = remoteTs;
+            saveLocalOnly();
+            renderAll();
+            isApplyingRemote = false;
+            setSyncStatus('已同步');
+            showToast('收到最新群組更新');
+          }
+        }
+      )
+      .subscribe(status => {
+        if (status === 'SUBSCRIBED') setSyncStatus('即時同步中');
+      });
+  }
 
   function canModifyContent() {
     return state.currentMember === ADMIN_NAME && adminVerified;
@@ -594,12 +748,6 @@
     document.getElementById('admin-password').value = '';
     document.getElementById('admin-error').textContent = '';
     openModal('admin-modal');
-  }
-
-  function saveState() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {
-      showToast('儲存空間已滿，請清理部分資料');
-    }
   }
 
   function showToast(msg) {
@@ -930,7 +1078,7 @@
   function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
   function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-  function unlockLogin(raw) {
+  async function unlockLogin(raw) {
     const val = String(raw || '').trim().toLowerCase();
     const err = document.getElementById('lock-error');
     if (val !== LOGIN_PASSCODE) {
@@ -943,6 +1091,8 @@
     lockEl.style.display = 'none';
     document.getElementById('app-shell').classList.remove('hidden');
     renderAll();
+    startRealtimeSync();
+    await fetchRemoteState(true);
   }
 
   function lockLogin() {
@@ -991,6 +1141,7 @@
   });
 
   document.getElementById('btn-lock').addEventListener('click', lockLogin);
+  document.getElementById('btn-refresh-sync').addEventListener('click', () => fetchRemoteState(false));
 
   document.getElementById('btn-admin-auth').addEventListener('click', () => {
     pendingAdminAction = null;
@@ -1009,7 +1160,7 @@
     }
     state.currentMember = ADMIN_NAME;
     adminVerified = true;
-    saveState();
+    saveLocalOnly();
     closeModal('admin-modal');
     renderAll();
     showToast('已驗證慧慧管理員權限');
@@ -1031,7 +1182,7 @@
       return;
     }
     state.currentMember = nextMember;
-    saveState();
+    saveLocalOnly();
     renderAll();
     showToast(`已切換身分為 ${state.currentMember}`);
   });
@@ -1082,7 +1233,7 @@
     requireAdmin(openAddSessionModal);
   });
 
-  document.getElementById('session-form').addEventListener('submit', e => {
+  document.getElementById('session-form').addEventListener('submit', async e => {
     e.preventDefault();
     if (!canModifyContent()) {
       return requireAdmin(() => document.getElementById('session-form').requestSubmit());
@@ -1107,9 +1258,9 @@
     } else {
       state.sessions.push({ ...payload, attendees: [payload.creator] });
     }
-    saveState();
     closeModal('session-modal');
     renderAll();
+    await saveState();
     showToast('已儲存課堂／練習');
   });
 
@@ -1117,7 +1268,7 @@
     requireAdmin(openAddBookingModal);
   });
 
-  document.getElementById('booking-form').addEventListener('submit', e => {
+  document.getElementById('booking-form').addEventListener('submit', async e => {
     e.preventDefault();
     if (!canModifyContent()) {
       return requireAdmin(() => document.getElementById('booking-form').requestSubmit());
@@ -1143,9 +1294,9 @@
     } else {
       state.bookings.push(payload);
     }
-    saveState();
     closeModal('booking-modal');
     renderAll();
+    await saveState();
     showToast('已儲存 Book 場記錄');
   });
 
@@ -1164,7 +1315,7 @@
     downloadIcs(events, 'group_tennis_all.ics');
   });
 
-  document.body.addEventListener('click', e => {
+  document.body.addEventListener('click', async e => {
     const attendId = e.target.getAttribute('data-toggle-attend');
     if (attendId) {
       const s = state.sessions.find(x => x.id === attendId);
@@ -1173,7 +1324,8 @@
       const joined = s.attendees.includes(state.currentMember);
       if (joined) {
         s.attendees = s.attendees.filter(m => m !== state.currentMember);
-        saveState(); renderSessions();
+        renderSessions();
+        await saveState();
         openNotifyModal(s, '已取消參加');
       } else {
         const max = Number(s.maxAttendees || 0);
@@ -1182,7 +1334,8 @@
           return;
         }
         s.attendees.push(state.currentMember);
-        saveState(); renderSessions();
+        renderSessions();
+        await saveState();
         openNotifyModal(s, '已成功參加');
       }
       return;
@@ -1200,8 +1353,8 @@
         b.attendees.push(state.currentMember);
         showToast('已加入 Book 場拆帳名單');
       }
-      saveState();
       renderBookings();
+      await saveState();
       return;
     }
 
@@ -1229,9 +1382,11 @@
 
     const delS = e.target.getAttribute('data-del-session');
     if (delS) {
-      requireAdmin(() => {
+      requireAdmin(async () => {
         state.sessions = state.sessions.filter(x => x.id !== delS);
-        saveState(); renderAll(); showToast('已刪除記錄');
+        renderAll();
+        await saveState();
+        showToast('已刪除記錄');
       });
       return;
     }
@@ -1268,9 +1423,11 @@
 
     const delB = e.target.getAttribute('data-del-booking');
     if (delB) {
-      requireAdmin(() => {
+      requireAdmin(async () => {
         state.bookings = state.bookings.filter(x => x.id !== delB);
-        saveState(); renderAll(); showToast('已刪除 Book 場記錄');
+        renderAll();
+        await saveState();
+        showToast('已刪除 Book 場記錄');
       });
       return;
     }
