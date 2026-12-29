@@ -501,7 +501,7 @@
   'use strict';
 
   const SUPABASE_URL = 'https://vpbzsbyqdzszaeilruvn.supabase.co';
-  const SUPABASE_ANON_KEY = 'sb_publishable_NgMWy1vfxz32_kpoyXtdeg_JZBOw0Ff';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZwYnpzYnlxZHpzemFlaWxydXZuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0NTUwNzYsImV4cCI6MjExNDAzMTA3Nn0.Rh5hM4--yU47Mf9SbyIdf3yIyz7NxQFBJIe8T6HfMd4';
   const STATE_ROW_ID = 'group_tennis';
 
   const STORAGE_KEY = 'group_tennis_v18_supabase';
