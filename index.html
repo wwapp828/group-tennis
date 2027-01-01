@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>三五成群學網球 — 課堂與報名日曆</title>
+  <style>
+    :root {
+      --bg: #f4f7f5;
+      --card: #ffffff;
+      --ink: #16221c;
+      --muted: #5c6d63;
+      --accent: #1b6b48;
+      --accent-soft: #e6f3ec;
+      --full-soft: #f5ecec;
+      --full-ink: #9c2b2b;
+      --border: #dfe8e2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 16px;
+    }
+    .app { max-width: 960px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    h1 { margin: 0; font-size: 1.35rem; }
+    .sub { color: var(--muted); font-size: 0.88rem; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .cal-weekdays, .cal-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+    .cal-weekdays div {
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding: 4px 0;
+    }
+    .day-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      min-height: 62px;
+      padding: 6px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .day-btn.muted { opacity: 0.35; }
+    .day-btn.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .day-num { font-size: 0.9rem; font-weight: 600; }
+    .dots {
+      display: flex;
+      gap: 3px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .badge {
+      font-size: 0.68rem;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 999px;
+      padding: 1px 6px;
+    }
+    .badge.full {
+      background: var(--full-ink);
+    }
+    .session-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .session-title { font-weight: 700; margin-bottom: 4px; }
+    .session-meta { color: var(--muted); font-size: 0.86rem; margin-bottom: 8px; }
+    .full-tag {
+      color: var(--full-ink);
+      background: var(--full-soft);
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-weight: 700;
+      margin-left: 4px;
+    }
+    .roster { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: #f9fbfa;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .chip:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: #f1f3f2;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.38);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.18);
+    }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.86rem; margin-bottom: 4px; font-weight: 600; }
+    .field input, .field select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .toast {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: var(--full-ink);
+      min-height: 1.2em;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div>
+        <h1>三五成群學網球 · 報名 Calendar</h1>
+        <div class="sub">牽晴間場地與課堂總結（已設人數上限防超額）</div>
+      </div>
+      <button id="openAddMenuBtn" class="btn btn-primary" type="button">+ 新增課堂</button>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="cal-header">
+          <button id="prevMonthBtn" class="btn" type="button">‹</button>
+          <strong id="monthLabel"></strong>
+          <button id="nextMonthBtn" class="btn" type="button">›</button>
+        </div>
+        <div class="cal-weekdays">
+          <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+        </div>
+        <div id="calDays" class="cal-days"></div>
+      </div>
+
+      <div class="card">
+        <h2 id="selectedDateTitle" style="margin:0 0 6px;font-size:1.05rem;"></h2>
+        <div id="daySummary" class="sub" style="margin-bottom:12px;"></div>
+        <div id="sessionList"></div>
+        <div id="capNotice" class="toast"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新增課堂選單 Modal -->
+  <div id="addSessionModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h3 id="modalTitle" style="margin:0 0 12px;">新增課堂選單</h3>
+      <form id="addSessionForm">
+        <div class="field">
+          <label for="sessionType">類型</label>
+          <select id="sessionType">
+            <option value="教練課">教練課</option>
+            <option value="自練 / 爆波">自練 / 爆波</option>
+            <option value="訂場">訂場</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sessionDate">日期</label>
+          <input id="sessionDate" type="date" required />
+        </div>
+        <div class="field">
+          <label for="sessionTime">時間</label>
+          <input id="sessionTime" type="text" value="20:00 - 22:00" required />
+        </div>
+        <div class="field">
+          <label for="sessionCourt">場地</label>
+          <input id="sessionCourt" type="text" value="牽晴間" required />
+        </div>
+        <div class="field">
+          <label for="sessionMaxAttendees">人數上限</label>
+          <input id="sessionMaxAttendees" type="number" min="1" max="12" value="3" required />
+        </div>
+        <div class="modal-actions">
+          <button id="closeAddMenuBtn" class="btn" type="button">取消</button>
+          <button class="btn btn-primary" type="submit">確認新增</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const MEMBERS = ["慧慧", "呀麟", "揚仔", "Izzy", "肥傑", "鄧永傑"];
+    const STORAGE_KEY = "tennis_35_sessions_v2";
+
+    let currentMonth = new Date(2027, 0, 1); // 2027-01
+    let selectedDate = "2027-01-02";
+
+    let sessions = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || [
+      {
+        id: "s1",
+        type: "教練課",
+        date: "2027-01-02",
+        time: "19:00 - 21:00",
+        court: "牽晴間",
+        maxAttendees: 3,
+        attendees: ["慧慧", "呀麟", "Izzy"]
+      }
+    ];
+
+    const saveSessions = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions));
+    const pad = (n) => String(n).padStart(2, "0");
+    const fmtDate = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
+
+    function setNotice(msg) {
+      document.getElementById("capNotice").textContent = msg || "";
+    }
+
+    function renderCalendar() {
+      const y = currentMonth.getFullYear();
+      const m = currentMonth.getMonth();
+      document.getElementById("monthLabel").textContent = `${y}年 ${m + 1}月`;
+
+      const firstDay = new Date(y, m, 1).getDay();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const prevDays = new Date(y, m, 0).getDate();
+
+      const calDays = document.getElementById("calDays");
+      calDays.innerHTML = "";
+
+      for (let i = firstDay - 1; i >= 0; i--) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "day-btn muted";
+        btn.innerHTML = `<span class="day-num">${prevDays - i}</span>`;
+        calDays.appendChild(btn);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = fmtDate(y, m, d);
+        const daySessions = sessions.filter((s) => s.date === iso);
+        const totalCount = daySessions.reduce((acc, s) => acc + s.attendees.length, 0);
+        const totalCap = daySessions.reduce((acc, s) => acc + (s.maxAttendees || 3), 0);
+        const anyFull = daySessions.some((s) => s.attendees.length >= (s.maxAttendees || 3));
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `day-btn ${iso === selectedDate ? "selected" : ""}`;
+        btn.innerHTML = `
+          <span class="day-num">${d}</span>
+          <div class="dots">
+            ${daySessions.length ? `<span class="badge ${anyFull ? "full" : ""}">${totalCount}/${totalCap}</span>` : ""}
+          </div>
+        `;
+        btn.addEventListener("click", () => {
+          selectedDate = iso;
+          setNotice("");
+          renderCalendar();
+          renderDaySummary();
+        });
+        calDays.appendChild(btn);
+      }
+    }
+
+    function renderDaySummary() {
+      const daySessions = sessions.filter((s) => s.date === selectedDate);
+      const allNames = [...new Set(daySessions.flatMap((s) => s.attendees))];
+      const totalCount = daySessions.reduce((acc, s) => acc + s.attendees.length, 0);
+      const totalCap = daySessions.reduce((acc, s) => acc + (s.maxAttendees || 3), 0);
+
+      document.getElementById("selectedDateTitle").textContent = `${selectedDate} 報名總結`;
+      document.getElementById("daySummary").textContent = daySessions.length
+        ? `總報額：${totalCount}/${totalCap}｜已報（${allNames.length}人）：${allNames.join("、") || "暫無"}`
+        : "當日暫時未有課堂";
+
+      const list = document.getElementById("sessionList");
+      list.innerHTML = "";
+
+      if (!daySessions.length) {
+        list.innerHTML = `<div class="sub">呢日未有課堂，撳右上「+ 新增課堂」就可以開選單新增。</div>`;
+        return;
+      }
+
+      daySessions.forEach((s) => {
+        const cap = Number(s.maxAttendees) || 3;
+        const isFull = s.attendees.length >= cap;
+
+        const wrap = document.createElement("div");
+        wrap.className = "session-item";
+        wrap.innerHTML = `
+          <div class="session-title">${s.type} · ${s.time}</div>
+          <div class="session-meta">
+            ${s.court}｜人數：${s.attendees.length}/${cap}
+            ${isFull ? `<span class="full-tag">已滿</span>` : ""}
+            ｜${s.attendees.join("、") || "暫無"}
+          </div>
+          <div class="roster"></div>
+        `;
+        const roster = wrap.querySelector(".roster");
+
+        MEMBERS.forEach((name) => {
+          const active = s.attendees.includes(name);
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = `chip ${active ? "active" : ""}`;
+          chip.textContent = active ? `✓ ${name}` : name;
+          chip.disabled = !active && isFull;
+          chip.addEventListener("click", () => {
+            const currentCap = Number(s.maxAttendees) || 3;
+            if (!active && s.attendees.length >= currentCap) {
+              setNotice(`「${s.type}」已達上限 ${currentCap} 人，唔可以再加第 ${currentCap + 1} 人。`);
+              return;
+            }
+            s.attendees = active
+              ? s.attendees.filter((x) => x !== name)
+              : [...s.attendees, name];
+            setNotice("");
+            saveSessions();
+            renderCalendar();
+            renderDaySummary();
+          });
+          roster.appendChild(chip);
+        });
+        list.appendChild(wrap);
+      });
+    }
+
+    const modal = document.getElementById("addSessionModal");
+    document.getElementById("openAddMenuBtn").addEventListener("click", () => {
+      document.getElementById("sessionDate").value = selectedDate;
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+    });
+
+    const closeModal = () => {
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+    };
+    document.getElementById("closeAddMenuBtn").addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    document.getElementById("addSessionForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const maxAttendees = Math.max(1, Number(document.getElementById("sessionMaxAttendees").value) || 3);
+      const newSession = {
+        id: "s_" + Date.now(),
+        type: document.getElementById("sessionType").value,
+        date: document.getElementById("sessionDate").value,
+        time: document.getElementById("sessionTime").value.trim(),
+        court: document.getElementById("sessionCourt").value.trim(),
+        maxAttendees,
+        attendees: []
+      };
+      sessions.push(newSession);
+      selectedDate = newSession.date;
+      const [yy, mm] = newSession.date.split("-").map(Number);
+      currentMonth = new Date(yy, mm - 1, 1);
+      setNotice("");
+      saveSessions();
+      closeModal();
+      renderCalendar();
+      renderDaySummary();
+    });
+
+    document.getElementById("prevMonthBtn").addEventListener("click", () => {
+      currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1);
+      renderCalendar();
+    });
+    document.getElementById("nextMonthBtn").addEventListener("click", () => {
+      currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1);
+      renderCalendar();
+    });
+
+    renderCalendar();
+    renderDaySummary();
+  </script>
+</body>
+</html>
